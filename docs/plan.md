@@ -69,7 +69,7 @@ caché. Es la razón de la decisión de motor del pitch.
 | T2 Semántica | `metricas.yaml`, `dimensiones.yaml`, validador del catálogo y compilador; un SQL de referencia por métrica; el SQL compilado de cada métrica guardado en `pruebas/sql_compilado/` | Cada métrica contra su referencia; un miembro o una métrica que no existe falla antes del SQL; sqlfluff sobre el compilado; el enlace con `pageName` abre su página de P1 | Todas las métricas tienen prueba y las 9 cifras también salen por el compilador |
 | T3 Set dorado | `preguntas.yaml` con los 6 grupos de la spec, el resultado esperado de cada pregunta y el calificador | El valor esperado sale del SQL de referencia; el calificador pasa sus propias pruebas con respuestas de ejemplo correctas e incorrectas | El autor firma el umbral en la spec y el set queda congelado con su huella |
 | T4 Agente | Bucle propio con `strict` y `output_config.format`; las 4 herramientas; guardia de números; caché del prompt; topes; `ctrl`; CLI con repreguntas | Pruebas con doble de la API; el set completo 3 veces con Haiku 5.5 en `low`; costo por pregunta medido desde `ctrl` | Umbral en las 3 corridas, ninguna consulta fuera del catálogo y `cache_read_input_tokens` mayor que 0 |
-| T5 Ingeniería | `ci.yml` (estilo, unitarias, cifras, semántica, regresión grabada, secretos); `evaluacion.yml` manual con tope de preguntas; `gate_qa.py` por capas; remoto privado `itsm-data-agent` | CI en verde; gate local con veredicto en `docs/qa/gate.md`; una grabación vencida falla con el aviso de qué correr | El gate da GO y la corrida en vivo queda registrada con modelo, fecha y costo |
+| T5 Ingeniería | `ci.yml` (estilo, unitarias, cifras, semántica, regresión grabada, secretos); `evaluacion.yml` manual con tope de preguntas; `gate_qa.py` por capas y por nivel (`rapido` en cada PR, `completo` con la etiqueta `pase-a-prod`, como en P1); remoto privado `itsm-data-agent` | CI en verde; gate local con veredicto en `docs/qa/gate.md`; una grabación vencida falla con el aviso de qué correr | El gate da GO y la corrida en vivo queda registrada con modelo, fecha y costo |
 | T6 Vitrina | README como caso de negocio (español con «English summary»), diagrama, los 8 ADR, diccionario de métricas, galería de la última corrida y un video corto | Checklist de publicación segura: lista de términos vetados, gitleaks, capturas y video revisados | Repo público con el CI en verde y la prueba de los 30 segundos pasada |
 
 ## 4. T1 toca un repo público: P1 publica su gold como producto, con PR y release
@@ -103,16 +103,16 @@ el esquema interno del productor.
 
 ## 5. Gate QA por capas: el veredicto GO exige también una evaluación en vivo vigente
 
-| Capa | Qué corre | Dónde |
-|---|---|---|
-| estilo | ruff; sqlfluff sobre el SQL de referencia y el compilado; `verificar.py` | CI y local (`verificar.py` solo local, como en P1) |
-| unitarias | Catálogo, compilador, herramientas, guardia, costo y topes, con doble de la API | CI y local |
-| cifra_control | Huella del producto y las 9 cifras en DuckDB | CI y local |
-| semantica | Cada métrica contra su SQL de referencia | CI y local |
-| regresion | El set completo con respuestas grabadas: mismas consultas y mismos valores, sin API | CI y local |
-| seguridad | gitleaks sobre la historia | CI y local |
-| evaluacion | La última corrida en vivo cumple el umbral y su huella de set y de prompt coincide con la actual; si el prompt cambió, NO-GO hasta correrla otra vez | Local, con el informe versionado en `docs/qa/` |
-| documentacion | Enlaces del README, ADR referenciados y cifras del README iguales a las de la última corrida | Local |
+| Capa | Qué corre | Dónde | Nivel |
+|---|---|---|---|
+| estilo | ruff; sqlfluff sobre el SQL de referencia y el compilado; `verificar.py` | CI y local (`verificar.py` solo local, como en P1) | rapido |
+| unitarias | Catálogo, compilador, herramientas, guardia, costo y topes, con doble de la API | CI y local | rapido |
+| cifra_control | Huella del producto y las 9 cifras en DuckDB | CI y local | rapido |
+| semantica | Cada métrica contra su SQL de referencia | CI y local | rapido |
+| regresion | El set completo con respuestas grabadas: mismas consultas y mismos valores, sin API | CI y local | completo |
+| seguridad | gitleaks sobre la historia | CI y local | completo |
+| evaluacion | La última corrida en vivo cumple el umbral y su huella de set y de prompt coincide con la actual; si el prompt cambió, NO-GO hasta correrla otra vez | Local, con el informe versionado en `docs/qa/` | completo |
+| documentacion | Enlaces del README, ADR referenciados y cifras del README iguales a las de la última corrida | Local | completo |
 
 La evaluación en vivo corre en `evaluacion.yml`, que solo se lanza a mano (`workflow_dispatch`, que en
 un repo público solo puede disparar quien tiene escritura) y usa el secreto con un tope de preguntas.
