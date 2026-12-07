@@ -1,0 +1,7 @@
+# Producto de datos que consume el agente: el release de P1 y la huella de su manifiesto.
+# Un release nuevo entra con un commit que cambia la versión y la huella (ADR 0004).
+
+[producto]
+repositorio = "jurgen0609/itsm-analytics-e2e"
+version = "gold-v1"
+sha256_manifiesto = "3289050422574f45a02b7a8a0f2f46ab32390f1c5cd00f929d1409979b311ede"

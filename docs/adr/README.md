@@ -8,3 +8,4 @@ consecuencias se anota al final como seguimiento.
 
 | ADR | Decisión | Tramo | Fecha | Estado |
 |---|---|---|---|---|
+| [0004](0004-duckdb-sobre-el-producto-gold.md) | El agente lee DuckDB armado desde el producto gold-v1 de P1, con la cuarentena | T1 | 2026-12-07 | aceptada |
