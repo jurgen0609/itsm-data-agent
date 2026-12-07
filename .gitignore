@@ -1,0 +1,29 @@
+# Datos: el producto gold-v1 se descarga con herramientas/descargar_gold.py; gold.duckdb y
+# ctrl.duckdb se generan en local. No se versionan.
+datos/
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python: entorno virtual, caches y artefactos de empaquetado
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bitácoras de ejecución local
+*.log
+
+# Sistema y editor: la configuración del editor es de cada máquina
+Thumbs.db
+.DS_Store
+.vscode/
