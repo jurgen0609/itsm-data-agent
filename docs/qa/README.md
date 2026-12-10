@@ -14,6 +14,12 @@ regresión ([ADR 0007](../adr/0007-regresion-grabada-y-evaluacion-manual.md)). C
 
 `gate.md` es el veredicto del último gate completo en local.
 
+## Corrida en GitHub: T5, 2026-12-10
+
+`evaluacion.yml` con las 60 preguntas, mismo modelo, set y prompt que la racha:
+[f2611c54](evaluacion-2026-12-10-f2611c54.json), 60 de 60, 0.0357 USD (0.00060 por pregunta, p90
+0.00108), 133 llamadas. No se graba: su `ctrl.duckdb` queda en el artefacto de la corrida.
+
 ## Racha vigente: T4, 2026-12-10
 
 Haiku 5.5 (`claude-haiku-5-5`) en esfuerzo `low`, SDK `anthropic` 2.14.0, set `34c010f86129`,
