@@ -162,6 +162,24 @@ def preparar_entorno() -> Entorno:
     return Entorno(datos, preparacion, contexto, conjunto, huella_set)
 
 
+def describir_actual(entorno: Entorno) -> dict[str, str]:
+    """Dice el modelo, el esfuerzo y las huellas actuales, con las claves de un informe.
+
+    Args:
+        entorno: lo actual del repo.
+
+    Returns:
+        Las claves que una grabación o un informe tienen que igualar.
+    """
+    configuracion = entorno.preparacion.configuracion
+    return {
+        "modelo": configuracion.modelo,
+        "esfuerzo": configuracion.esfuerzo,
+        "huella_set": entorno.huella_set,
+        "huella_prompt": entorno.preparacion.huella,
+    }
+
+
 def exigir_vigente(grabacion: dict[str, Any], entorno: Entorno) -> None:
     """Exige que la grabación sea del modelo, esfuerzo, set y prompt actuales.
 
@@ -172,13 +190,7 @@ def exigir_vigente(grabacion: dict[str, Any], entorno: Entorno) -> None:
     Raises:
         GrabacionVencidaError: con lo que cambió y los comandos a correr.
     """
-    configuracion = entorno.preparacion.configuracion
-    actual = {
-        "modelo": configuracion.modelo,
-        "esfuerzo": configuracion.esfuerzo,
-        "huella_set": entorno.huella_set,
-        "huella_prompt": entorno.preparacion.huella,
-    }
+    actual = describir_actual(entorno)
     cambios = [clave for clave, valor in actual.items() if grabacion[clave] != valor]
     if cambios:
         raise GrabacionVencidaError(
