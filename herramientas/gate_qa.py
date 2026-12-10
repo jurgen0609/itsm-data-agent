@@ -11,7 +11,6 @@ Ejecución : ``.venv/Scripts/python -m herramientas.gate_qa`` corre todo; ``--ca
 """
 
 import argparse
-import json
 import logging
 import os
 import posixpath
@@ -34,13 +33,12 @@ from agente.bucle import preparar
 from agente.configuracion import RAIZ, RUTA_ENTORNO, leer_configuracion, leer_precio
 from evaluacion.conjunto import cargar_conjunto
 from evaluacion.correr import SetCambiadoError, cargar_valores
+from evaluacion.informes import CORRIDAS_EXIGIDAS, elegir_vigentes, leer_informes
+from herramientas.generar_vitrina import revisar as revisar_vitrina
 
-CARPETA_QA = RAIZ / "docs" / "qa"
 RUTA_REPORTE_RELATIVA = "docs/qa/gate.md"
-PATRON_INFORMES = "evaluacion-*.json"
 CARPETAS_SQL = ("evaluacion/referencia", "pruebas/sql_compilado", "herramientas/sql")
 PRUEBA_CIFRAS = "pruebas/integracion/test_cifras_control.py"
-CORRIDAS_EXIGIDAS = 3
 NIVEL_RAPIDO = "rapido"
 NIVEL_COMPLETO = "completo"
 CAPAS_RAPIDO = ("estilo", "unitarias", "cifra_control", "semantica")
@@ -51,7 +49,8 @@ ESTADO_OK = "ok"
 ESTADO_FALLA = "falla"
 ETIQUETAS_ESTADO = {ESTADO_OK: "OK", ESTADO_FALLA: "FALLA"}
 DOCUMENTOS_OBLIGATORIOS = (
-    "LICENSE", "docs/spec.md", "docs/plan.md", "docs/adr/README.md", "docs/qa/README.md",
+    "README.md", "LICENSE", "docs/spec.md", "docs/plan.md", "docs/arquitectura.md",
+    "docs/metricas.md", "docs/galeria.md", "docs/adr/README.md", "docs/qa/README.md",
 )  # fmt: skip
 PATRON_ADR = re.compile(r"^docs/adr/\d{4}-[a-z0-9-]+\.md$")
 SECCIONES_ADR = ("Contexto", "Decisión", "Alternativas", "Consecuencias")
@@ -440,15 +439,7 @@ def evaluar_informes(informes: Sequence[Mapping[str, Any]], actual: Mapping[str,
     Raises:
         CapaFallidaError: si hay menos de 3 corridas de lo actual o alguna no cumple.
     """
-    vigentes = sorted(
-        (
-            informe
-            for informe in informes
-            if not informe["parcial"]
-            and all(informe[clave] == valor for clave, valor in actual.items())
-        ),
-        key=lambda informe: informe["fecha"],
-    )[-CORRIDAS_EXIGIDAS:]
+    vigentes = elegir_vigentes(informes, actual)
     if len(vigentes) < CORRIDAS_EXIGIDAS:
         raise CapaFallidaError(
             f"Hay {len(vigentes)} corridas completas con el modelo, el set y el prompt actuales y "
@@ -610,14 +601,12 @@ def capa_evaluacion(_modo: str) -> str:
     Returns:
         El detalle.
     """
-    informes = [
-        json.loads(ruta.read_text(encoding="utf-8")) for ruta in CARPETA_QA.glob(PATRON_INFORMES)
-    ]
+    informes = [informe.contenido for informe in leer_informes()]
     return evaluar_informes(informes, leer_vigente())
 
 
 def capa_documentacion(_modo: str) -> str:
-    """Revisa documentos obligatorios, ADR, enlaces y caracteres prohibidos en lo versionado.
+    """Revisa documentos, ADR, enlaces, caracteres y que la vitrina siga a la última corrida.
 
     Args:
         _modo: local o ci; la capa es igual en los dos.
@@ -629,14 +618,15 @@ def capa_documentacion(_modo: str) -> str:
         CapaFallidaError: si hay problemas, con la lista en la salida.
     """
     archivos = listar_versionados()
-    problemas = revisar_documentacion(RAIZ, archivos)
+    problemas = revisar_documentacion(RAIZ, archivos) + revisar_vitrina()
     if problemas:
         raise CapaFallidaError(
             f"{len(problemas)} problemas de documentación", ultimas_lineas("\n".join(problemas))
         )
     return (
         f"{len(listar_adr(archivos))} ADR con sus 4 secciones y en el índice, enlaces relativos "
-        f"resueltos, sin punto medio ni raya larga"
+        f"resueltos, sin punto medio ni raya larga; README, galería y diccionario iguales a lo "
+        f"que generan la última corrida, su grabación y el catálogo"
     )
 
 

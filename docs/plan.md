@@ -27,7 +27,7 @@ p03-itsm-data-agent/
   agente/         bucle.py, herramientas.py, prompt.py, respuesta.py (estructura y guardia),
                   costo.py, ctrl.py, cli.py
   evaluacion/     preguntas.yaml, referencia/*.sql, calificador.py, correr.py, grabaciones/
-  herramientas/   descargar_gold.py, generar_sql_compilado.py, gate_qa.py, generar_galeria.py
+  herramientas/   descargar_gold.py, generar_sql_compilado.py, gate_qa.py, generar_vitrina.py
   config/         agente.toml (modelo, esfuerzo, topes), precios.toml (con fecha y fuente)
   pruebas/        unitarias/, integracion/ (sobre el DuckDB real), sql_compilado/
   docs/           spec.md, plan.md, arquitectura.md, metricas.md, galeria.md, adr/, qa/
@@ -35,6 +35,9 @@ p03-itsm-data-agent/
   raíz            .github/workflows/ci.yml y evaluacion.yml, .env.example, .gitattributes,
                   pyproject.toml, ruff.toml, .sqlfluff, LICENSE, README.md
 ```
+
+En T6, `generar_galeria.py` pasó a ser `generar_vitrina.py`: además de la galería escribe las cifras del README
+y el diccionario de métricas, y el gate lo corre para revisarlos ([ADR 0008](adr/0008-demo-estatica.md)).
 
 El CI de P3 no necesita Docker ni SQL Server: baja `gold-v1` con la huella fijada y lo guarda en
 caché. Es la razón de la decisión de motor del pitch.
