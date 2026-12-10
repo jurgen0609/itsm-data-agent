@@ -1,0 +1,59 @@
+# Propósito : corre el set dorado en vivo contra la API de Claude, solo cuando alguien lo pide.
+# Entradas  : el input limite; el secreto ANTHROPIC_API_KEY, que solo ve el paso de la evaluación;
+#             el producto gold-v1 del release público de P1.
+# Salidas   : el artefacto evaluacion, con el informe de la corrida y ctrl.duckdb; para que la capa
+#             evaluacion del gate lo lea, el informe se versiona en docs/qa/.
+# Ejecución : a mano (workflow_dispatch). Gasta API: el tope por corrida está en config/agente.toml.
+
+name: Evaluación en vivo
+
+on:
+  workflow_dispatch:
+    inputs:
+      limite:
+        description: Preguntas del set a correr, desde la primera; 60 es el set completo.
+        type: number
+        required: true
+        default: 6
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evaluacion
+
+jobs:
+  evaluacion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Dependencias del grupo ejecucion
+        run: python -m pip install --group ejecucion
+      - name: Producto gold
+        run: python -m herramientas.descargar_gold
+
+      # correr valida el rango del límite antes de la primera llamada.
+      - name: Evaluación
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LIMITE: ${{ inputs.limite }}
+        run: python -m evaluacion.correr --limite "$LIMITE"
+
+      - name: Guardar informe y registro
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: evaluacion
+          path: |
+            datos/informes
+            datos/ctrl.duckdb
+          if-no-files-found: warn
+          retention-days: 30

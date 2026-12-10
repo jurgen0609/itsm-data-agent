@@ -5,6 +5,15 @@ esfuerzo, fecha, huella del set y del prompt, resultado por grupo, fallas y cost
 racha de 3 corridas seguidas con la misma huella de prompt ([ADR 0006](../adr/0006-evaluacion-determinista.md)).
 Si el prompt, las herramientas o el formato cambian, la huella cambia y la racha se vuelve a correr.
 
+El gate lee estos informes (capa `evaluacion`) y de estas corridas salen las grabaciones de la
+regresión ([ADR 0007](../adr/0007-regresion-grabada-y-evaluacion-manual.md)). Cuando la huella cambia:
+
+1. Correr 3 veces `.venv/Scripts/python -m evaluacion.correr`.
+2. Copiar los 3 informes de `datos/informes/` a esta carpeta como `evaluacion-<fecha>-<corrida>.json`.
+3. Correr `.venv/Scripts/python -m herramientas.grabar_regresion`.
+
+`gate.md` es el veredicto del último gate completo en local.
+
 ## Racha vigente: T4, 2026-12-10
 
 Haiku 5.5 (`claude-haiku-5-5`) en esfuerzo `low`, SDK `anthropic` 2.14.0, set `34c010f86129`,
