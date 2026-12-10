@@ -29,14 +29,25 @@ BLOQUE_PENSAMIENTO = "thinking"
 logger = logging.getLogger(__name__)
 
 
-class GrabacionInvalidaError(Exception):
-    """Falta en ``ctrl`` una corrida que un informe nombra."""
-
-
-def leer_racha(carpeta: Path = CARPETA_QA) -> list[dict[str, Any]]:
-    """Lee los informes de las últimas corridas con el prompt y el set del informe más reciente.
+def leer_corridas(conexion: duckdb.DuckDBPyConnection) -> set[str]:
+    """Lista las corridas que la base ``ctrl`` tiene registradas.
 
     Args:
+        conexion: conexión a la base ``ctrl``.
+
+    Returns:
+        Sus identificadores.
+    """
+    return {fila[0] for fila in conexion.execute("SELECT IdCorrida FROM corrida").fetchall()}
+
+
+def leer_racha(registradas: set[str], carpeta: Path = CARPETA_QA) -> list[dict[str, Any]]:
+    """Lee los informes de las últimas corridas grabables con el prompt y el set más recientes.
+
+    Una corrida lanzada en GitHub deja su informe, pero su registro no está en el ``ctrl`` local.
+
+    Args:
+        registradas: corridas que tiene la base ``ctrl``.
         carpeta: carpeta con los informes versionados.
 
     Returns:
@@ -49,7 +60,12 @@ def leer_racha(carpeta: Path = CARPETA_QA) -> list[dict[str, Any]]:
     if not informes:
         return []
     huellas = ("huella_set", "huella_prompt")
-    vigentes = [i for i in informes if all(i[h] == informes[-1][h] for h in huellas)]
+    vigentes = [
+        informe
+        for informe in informes
+        if informe["corrida"] in registradas
+        and all(informe[h] == informes[-1][h] for h in huellas)
+    ]
     return vigentes[-CORRIDAS_DE_LA_RACHA:]
 
 
@@ -82,13 +98,8 @@ def armar_grabacion(
 
     Returns:
         La cabecera del informe y, por pregunta, sus turnos.
-
-    Raises:
-        GrabacionInvalidaError: si ``ctrl`` no tiene la corrida.
     """
     preguntas = leer_turnos(conexion, informe["corrida"])
-    if not preguntas:
-        raise GrabacionInvalidaError(f"Corrida sin registro en ctrl: {informe['corrida']}")
     for turnos in preguntas.values():
         for turno in turnos:
             turno["llamadas"] = [quitar_firmas(llamada) for llamada in turno["llamadas"]]
@@ -122,20 +133,17 @@ def main() -> int:
         0 si se grabó; 1 si faltan informes o registros.
     """
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    informes = leer_racha()
-    if len(informes) < CORRIDAS_DE_LA_RACHA:
-        logger.error(
-            "No se pudo grabar: hay %d informes vigentes y se necesitan %d",
-            len(informes),
-            CORRIDAS_DE_LA_RACHA,
-        )
-        return 1
-    try:
-        with duckdb.connect(str(RUTA_CTRL), read_only=True) as conexion:
-            grabaciones = [armar_grabacion(conexion, informe) for informe in informes]
-    except GrabacionInvalidaError as error:
-        logger.error("%s", error)
-        return 1
+    with duckdb.connect(str(RUTA_CTRL), read_only=True) as conexion:
+        informes = leer_racha(leer_corridas(conexion))
+        if len(informes) < CORRIDAS_DE_LA_RACHA:
+            logger.error(
+                "No se pudo grabar: hay %d informes vigentes con registro en ctrl y se "
+                "necesitan %d",
+                len(informes),
+                CORRIDAS_DE_LA_RACHA,
+            )
+            return 1
+        grabaciones = [armar_grabacion(conexion, informe) for informe in informes]
     escribir_grabaciones(grabaciones, CARPETA_GRABACIONES)
     logger.info("Grabadas %d corridas en %s", len(grabaciones), CARPETA_GRABACIONES.name)
     return 0
