@@ -2,7 +2,8 @@
 
 Estado: **aprobada** (2026-12-07), junto con el [plan](plan.md). Las 7 decisiones de la sección 10
 están cerradas con su recomendación (2026-12-07). El umbral del set dorado (D1) queda propuesto en la
-sección 7 y se firma en T3, con el set ya escrito y antes de escribir el agente.
+sección 7 y se firma en T3, con el set ya escrito y antes de escribir el agente. Las enmiendas
+posteriores a la aprobación están en la sección 11.
 
 P3 responde con la misma cifra que el reporte de P1, o no responde.
 
@@ -126,6 +127,28 @@ fecha (día, mes, trimestre y año), con los 4 roles de fecha (apertura, resoluc
 más grupo origen y destino para K8 y tramo de antigüedad para K6. Los miembros válidos salen de las
 dimensiones del producto, incluidos «Sin grupo», «Sin categoría» y los demás de P1.
 
+**Cifras del dato (E2).** `semantica/metricas.yaml` tiene además la sección `cifras_del_dato`, con las 9
+cifras de control de la sección 2, cada una con su código de `cfg.cifra_control` de P1. Es el mismo
+cuadre que la medida `Valor Cifra De Control` de P1 en la página «Calidad de datos», y el compilador
+genera su SQL igual que el de una métrica.
+
+| Cifra | De dónde sale |
+|---|---|
+| `incidentes` | K11 |
+| `incidentes_resueltos` | Denominador de K1 |
+| `mediana_horas_resolucion` | K3, la mediana |
+| `promedio_horas_resolucion` | K4 |
+| `incidentes_reabiertos` | Numerador de K9 |
+| `suma_reasignaciones` | Numerador de K7 |
+| `eventos_transicion` | Regla propia: filas de `hecho_transicion` |
+| `eventos_raw` | Regla propia: transiciones más eventos distintos de `calidad_cuarentena`, como CC01 (D2) |
+| `incidentes_en_sla` | Regla propia: `CumpleSla` verdadero sobre todos los incidentes, como `Incidentes Con Made Sla` de P1 |
+
+Las 6 primeras apuntan al componente de su métrica y no repiten la definición; por eso las razones (K1,
+K7, K9 y K10) declaran su numerador y su denominador. Las 3 últimas declaran su regla, su grano y su
+población. `incidentes_en_sla` (15,803) no es el numerador de K1 (15,790): 13 incidentes cumplen el SLA
+y no tienen resolución. P1 hace la misma distinción: su K1 usa `Incidentes En Sla`, solo resueltos.
+
 ## 5. Contrato de comportamiento: el modelo elige entre valores cerrados y el código pone cada número
 
 | Situación | Qué hace el agente | Cómo se comprueba |
@@ -154,7 +177,7 @@ tokens en Haiku 5.5).
 | `listar_metricas` | Nada, o una métrica | Definición completa, población, dimensiones permitidas y página | Solo lectura del catálogo |
 | `buscar_valor_dimension` | Dimensión (`enum`) y un texto | Los miembros reales más parecidos, por ejemplo «grupo 70» a su nombre exacto | Hasta 10 candidatos |
 | `consultar_metrica` | Métrica, agrupación, filtros, rol de fecha, período y fecha de corte | Id de consulta, filas, valor, SQL ejecutado y filtros canónicos | 50 filas; un miembro que no existe falla antes del SQL |
-| `estado_del_dato` | Nada | Versión del producto, huella, rango de fechas y cuadre de las 9 cifras | Solo lectura |
+| `estado_del_dato` | Nada | Versión del producto, huella, rango de fechas y cuadre de las 9 cifras, compiladas desde `cifras_del_dato` y comparadas con el manifiesto (E2) | Solo lectura; el modelo no elige cifras |
 
 ## 7. Evaluación: unas 60 preguntas con su valor esperado calculado por SQL, nunca por un modelo
 
@@ -175,6 +198,11 @@ Cómo se califica:
   sale de un SQL de referencia escrito a mano en `evaluacion/referencia/`.
 - El calificador compara la consulta citada y su valor, con 2 decimales; en una tabla, todas las
   filas.
+- En el grupo de las 9 cifras (E2), las 6 que son componente de una métrica esperan
+  `consultar_metrica` con esa métrica; las 3 de regla propia esperan `estado_del_dato`. «¿Cuántos
+  incidentes cumplieron el SLA?» es de negocio y espera 15,790 (K1, página «SLA y resolución»), como el
+  reporte de P1; la pregunta de control nombra el dato («incidentes con `made_sla` verdadero en el
+  dato») y espera 15,803.
 - El set queda congelado con su huella; cambiarlo es un commit con motivo.
 - El umbral se cumple en 3 corridas seguidas, porque `temperature` ya no se acepta y la consistencia
   se mide.
@@ -235,3 +263,12 @@ real se mide en T4.
 | D5 | Modelo y esfuerzo | Haiku 5.5 en `low`, `medium` o Sonnet 5.5 | Haiku 5.5 en `low`; si no llega al umbral, `medium`; Sonnet 5.5 solo después, con un ADR que compare |
 | D6 | GitHub marca la `LICENSE` de P1 como `NOASSERTION` | a) el párrafo del dataset pasa al README; b) se deja | a), en el PR de `gold-v1` (T1): GitHub mostrará MIT y el README ya cita CC BY 4.0 |
 | D7 | Idioma del README de P3 | a) español con «English summary»; b) inglés primero, como decía la guía del pitch | a): es la convención vigente del portafolio, la misma de P1 |
+
+## 11. Enmiendas posteriores a la aprobación
+
+| Id | Fecha | Qué cambia | Secciones | Motivo |
+|---|---|---|---|---|
+| E2 | 2026-12-09 | El catálogo suma `cifras_del_dato` con las 9 cifras de control: 6 apuntan al componente de una métrica y 3 tienen regla propia. `estado_del_dato` las devuelve compiladas, y el set dorado espera esa herramienta para las 3 de regla propia | 4, 6 y 7 | 3 de las 9 cifras no salen de K1 a K11, y la sección 9 pide que las 9 salgan por el compilador. Se eligió esta opción (pendiente 31 del portafolio) frente a una dimensión `cumple_sla` en K11, que dejaba dos cifras vecinas para la misma pregunta, y frente a dejar 3 cifras fuera del compilador. La sección 9 no cambia |
+
+E1, aprobada el 2026-12-09, cambia el formato de las cifras y las fechas (ADR 0021 del sitio) en la
+sección 5 y en la respuesta de ejemplo. Se escribe en T2, en esta tabla y antes de E2.
