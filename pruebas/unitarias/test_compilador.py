@@ -56,6 +56,8 @@ def test_cada_metrica_abre_una_pagina_de_p1_con_page_name():
         ("roles_fecha: [evento]", "roles_fecha: [apertura]", "Rol de fecha inválido"),
         ("componente: denominador", "componente: otro", "Componente inválido"),
         ("metrica: K11", "metrica: K12", "Métrica inválida"),
+        ("      p90: {es:", "      p99: {es:", "Etiquetas inválidas"),
+        ("numerador: {es: reasignaciones, en: reassignments}", "numerador: {es: x}", "falta en"),
     ],
 )
 def test_una_referencia_inexistente_invalida_el_catalogo(tmp_path, anterior, nuevo, mensaje):
@@ -92,6 +94,7 @@ def test_una_metrica_con_una_dimension_de_otro_hecho_invalida_el_catalogo(tmp_pa
         (Consulta("K5"), "exige una fecha de corte"),
         (Consulta("K6", desde=CORTE, fecha_corte=CORTE), "no admite período"),
         (Consulta("K5", ("mes",), fecha_corte=CORTE), "Dimensión inválida"),
+        (Consulta("K1", ("grupo",), orden="peor"), "Orden inválido"),
     ],
 )
 def test_lo_que_el_catalogo_no_declara_falla_antes_del_sql(consulta, mensaje):
@@ -135,3 +138,27 @@ def test_la_antiguedad_agrupa_por_tramo_aunque_no_se_pida():
     compilado = compilar(CATALOGO, MIEMBROS, Consulta("K6", fecha_corte=CORTE))
     assert compilado.agrupacion == ("tramo_antiguedad",)
     assert compilado.parametros == (CORTE,)
+
+
+def test_el_orden_natural_es_el_de_siempre_y_el_pedido_ordena_por_valor():
+    natural = compilar(CATALOGO, MIEMBROS, Consulta("K1", ("grupo",)))
+    assert natural.sql.endswith("ORDER BY\n    valor DESC\n    , grupo ASC;")
+    menor = compilar(CATALOGO, MIEMBROS, Consulta("K1", ("grupo",), orden="menor_a_mayor"))
+    assert menor.sql.endswith("ORDER BY\n    valor ASC NULLS LAST\n    , grupo ASC;")
+    assert menor.sql.removesuffix(menor.sql.split("ORDER BY")[-1]) == natural.sql.removesuffix(
+        natural.sql.split("ORDER BY")[-1]
+    )
+
+
+def test_el_orden_pedido_deja_el_natural_como_desempate():
+    compilado = compilar(CATALOGO, MIEMBROS, Consulta("K1", ("prioridad",), orden="mayor_a_menor"))
+    assert compilado.sql.endswith(
+        "ORDER BY\n    valor DESC NULLS LAST\n    , MIN(pri.NivelPrioridad) ASC;"
+    )
+
+
+def test_cada_componente_que_no_es_el_valor_tiene_etiqueta_en_los_dos_idiomas():
+    for metrica in CATALOGO.metricas.values():
+        otros = set(metrica["componentes"]) - {"valor"}
+        assert set(metrica.get("etiquetas", {})) == otros
+        assert all(set(textos) == {"es", "en"} for textos in metrica.get("etiquetas", {}).values())

@@ -1,7 +1,7 @@
 # Propósito : declara las métricas K1 a K11 y las cifras del dato que el compilador puede calcular.
 # Entradas  : ninguna; lo lee semantica/catalogo.py.
-# Salidas   : el catálogo cerrado: hecho y grano, población, componentes, dimensiones, advertencias
-#             y página de P1 de cada métrica.
+# Salidas   : el catálogo cerrado: hecho y grano, población, componentes con su etiqueta,
+#             dimensiones, advertencias y página de P1 de cada métrica.
 #
 # Las definiciones son las de la sección 6 de la spec de P1 y sus medidas DAX. El modelo solo
 # elige identificadores de este archivo: nunca escribe SQL.
@@ -88,6 +88,9 @@ metricas:
     componentes:
       numerador: COUNT_IF(inc.CumpleSla)
       denominador: COUNT(*)
+    etiquetas:
+      numerador: {es: incidentes en SLA, en: incidents within SLA}
+      denominador: &resueltos {es: incidentes con fecha de resolución, en: incidents with a resolution date}
     fecha_por_defecto: resolucion
     roles_fecha: [resolucion, apertura, cierre]
     dimensiones: &dimensiones_incidente
@@ -125,6 +128,8 @@ metricas:
     componentes:
       valor: MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE))
       p90: QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9)
+    etiquetas:
+      p90: {es: horas a resolución en el percentil 90, en: hours to resolution at the 90th percentile}
     fecha_por_defecto: resolucion
     roles_fecha: [resolucion, apertura, cierre]
     dimensiones: *dimensiones_incidente
@@ -195,6 +200,9 @@ metricas:
     componentes:
       numerador: SUM(inc.CantidadReasignaciones)
       denominador: COUNT(*)
+    etiquetas:
+      numerador: {es: reasignaciones, en: reassignments}
+      denominador: {es: incidentes, en: incidents}
     fecha_por_defecto: apertura
     roles_fecha: [apertura, resolucion, cierre]
     dimensiones: *dimensiones_incidente
@@ -213,6 +221,8 @@ metricas:
     componentes:
       valor: COUNT_IF(tra.EsTraspasoGrupo)
       cambios_sin_grupo: COUNT_IF(NOT tra.EsTraspasoGrupo)
+    etiquetas:
+      cambios_sin_grupo: {es: cambios con «Sin grupo», en: changes involving «Sin grupo»}
     fecha_por_defecto: evento
     roles_fecha: [evento]
     dimensiones:
@@ -233,6 +243,9 @@ metricas:
     componentes:
       numerador: COUNT_IF(inc.CantidadReaperturas > 0)
       denominador: COUNT(*)
+    etiquetas:
+      numerador: {es: incidentes reabiertos, en: reopened incidents}
+      denominador: *resueltos
     fecha_por_defecto: resolucion
     roles_fecha: [resolucion, apertura, cierre]
     dimensiones: *dimensiones_incidente
@@ -251,6 +264,9 @@ metricas:
     componentes:
       numerador: SUM(inc.HorasEnEspera)
       denominador: SUM(inc.HorasAResolucion)
+    etiquetas:
+      numerador: {es: horas en espera, en: waiting hours}
+      denominador: {es: horas a resolución, en: hours to resolution}
     fecha_por_defecto: resolucion
     roles_fecha: [resolucion, apertura, cierre]
     dimensiones: *dimensiones_incidente

@@ -80,9 +80,18 @@ def _validar_textos(textos: dict[str, str], donde: str) -> None:
 
 
 def _validar_componentes(metrica: dict[str, Any]) -> None:
+    donde = metrica["id"]
     componentes = set(metrica["componentes"])
     esperados = {"numerador", "denominador"} if metrica["tipo"] == "razon" else {"valor"}
-    _exigir(esperados <= componentes, f"Componentes inválidos en {metrica['id']}: {componentes}")
+    _exigir(esperados <= componentes, f"Componentes inválidos en {donde}: {componentes}")
+    # La respuesta muestra cada componente que no es el valor con su etiqueta (E4 de la spec).
+    etiquetas = metrica.get("etiquetas", {})
+    _exigir(
+        set(etiquetas) == componentes - {"valor"},
+        f"Etiquetas inválidas en {donde}: {', '.join(sorted(etiquetas)) or 'ninguna'}",
+    )
+    for componente, textos in etiquetas.items():
+        _validar_textos(textos, f"{donde}.{componente}")
 
 
 def _validar_dimensiones(metrica: dict[str, Any], catalogo: Catalogo) -> None:

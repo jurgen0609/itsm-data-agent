@@ -1,0 +1,15 @@
+# Modelo, esfuerzo y topes del agente (D5 y sección 8 de la spec).
+# Cambiar el modelo o el esfuerzo es un ADR y obliga a correr el set otra vez (ADR 0002).
+
+[modelo]
+id = "claude-haiku-5-5"
+esfuerzo = "low"
+
+[topes]
+# Por turno de una pregunta: el reintento de la guardia cuenta como llamada.
+llamadas_por_pregunta = 6
+# Por llamada, con el pensamiento incluido.
+max_tokens = 4096
+costo_por_pregunta_usd = 0.02
+costo_por_corrida_usd = 2.0
+filas_por_consulta = 50

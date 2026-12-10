@@ -14,10 +14,15 @@ requires-python = ">=3.13,<3.14"
 [dependency-groups]
 # Lo que necesitan el agente, la descarga del producto gold-v1 y la evaluación para correr.
 ejecucion = [
+    # SDK oficial de la API de Claude, sobre httpx2 y la versión de API 2026-10-21 (ADR 0001).
+    # Licencia Apache 2.0.
+    "anthropic==2.14.0",
     # Motor local sobre los Parquet del producto gold-v1 (ADR 0004).
     "duckdb==2.0.1",
     # Cliente HTTP de la descarga del producto, el mismo de P1; el SDK anthropic también lo usa.
     "httpx2==2.16.2",
+    # Lee ANTHROPIC_API_KEY del .env, el mismo de P1.
+    "python-dotenv==1.2.4",
     # Lectura del catálogo semántico y de las consultas de referencia.
     "pyyaml==6.0.4",
 ]

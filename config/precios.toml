@@ -1,0 +1,17 @@
+# Precios de la API de Claude con que agente/costo.py calcula el costo de cada llamada.
+# Fuente: https://platform.claude.com/docs/en/about-claude/pricing, verificados el 2026-12-07
+# (spec, sección 8) y de nuevo el 2026-12-10 contra la referencia de la API.
+# Un precio nuevo entra con un commit que cambia la fecha.
+
+fecha = 2026-12-10
+
+[modelos.claude-haiku-5-5]
+# Un prompt de más de 100K tokens se cobra con la tarifa larga, en la entrada y en la salida.
+umbral_tarifa_larga_tokens = 100000
+entrada_usd_por_millon = 0.10
+salida_usd_por_millon = 0.50
+entrada_larga_usd_por_millon = 0.50
+salida_larga_usd_por_millon = 2.50
+# Sobre el precio de entrada: escritura de caché de 5 minutos y lectura de caché.
+factor_escritura_cache = 1.25
+factor_lectura_cache = 0.1

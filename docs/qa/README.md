@@ -1,0 +1,27 @@
+# Evaluación del agente: corridas que cumplen el umbral
+
+Cada archivo es el informe que deja `evaluacion/correr.py` al correr el set dorado completo: modelo,
+esfuerzo, fecha, huella del set y del prompt, resultado por grupo, fallas y costo. Lo que cuenta es la
+racha de 3 corridas seguidas con la misma huella de prompt ([ADR 0006](../adr/0006-evaluacion-determinista.md)).
+Si el prompt, las herramientas o el formato cambian, la huella cambia y la racha se vuelve a correr.
+
+## Racha vigente: T4, 2026-12-10
+
+Haiku 5.5 (`claude-haiku-5-5`) en esfuerzo `low`, SDK `anthropic` 2.14.0, set `34c010f86129`,
+prompt `beb5abbc32a4`.
+
+| Corrida | Aciertos | Costo | Costo por pregunta (promedio y p90) | Llamadas |
+|---|---:|---:|---|---:|
+| [2588ed3c](evaluacion-2026-12-10-2588ed3c.json) | 60 de 60 | 0.0346 USD | 0.00058 y 0.00097 USD | 133 |
+| [f536ccbe](evaluacion-2026-12-10-f536ccbe.json) | 60 de 60 | 0.0334 USD | 0.00056 y 0.00092 USD | 131 |
+| [d0a13120](evaluacion-2026-12-10-d0a13120.json) | 60 de 60 | 0.0345 USD | 0.00058 y 0.00100 USD | 135 |
+
+Medido desde `datos/ctrl.duckdb` sobre las 3 corridas:
+
+- Las 168 consultas al dato tienen el mismo SQL que `compilar()` da para su consulta; ninguna cita
+  quedó fuera del catálogo y ninguna consulta falló.
+- Las 399 llamadas leyeron de caché (unos 970K tokens por corrida).
+- 26 de 201 turnos pidieron al menos una corrección antes de la respuesta final: 19 por números
+  que no salían de lo citado, 6 por una cifra sin consulta citada y 4 por el idioma (un turno puede
+  tener más de un motivo). Ninguno terminó cortado.
+- Latencia por turno: 4.1 segundos de promedio y 5.9 en el p90.

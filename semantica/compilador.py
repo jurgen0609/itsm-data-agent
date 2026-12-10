@@ -19,6 +19,10 @@ from semantica.catalogo import Catalogo
 
 MAXIMO_SUGERENCIAS = 3
 SANGRIA = "    "
+ORDEN_NATURAL = "natural"
+# Dirección del valor en un orden pedido; el natural es el de cada dimensión (E4 de la spec).
+DIRECCIONES = {"mayor_a_menor": "DESC", "menor_a_mayor": "ASC"}
+ORDENES = (ORDEN_NATURAL, *DIRECCIONES)
 
 
 class ConsultaInvalidaError(Exception):
@@ -37,6 +41,7 @@ class Consulta:
         desde: primer día del período, incluido.
         hasta: último día del período, incluido.
         fecha_corte: día de la foto del backlog.
+        orden: ``natural``, o el valor ``mayor_a_menor`` o ``menor_a_mayor`` primero.
     """
 
     metrica: str
@@ -46,6 +51,7 @@ class Consulta:
     desde: date | None = None
     hasta: date | None = None
     fecha_corte: date | None = None
+    orden: str = ORDEN_NATURAL
 
     @classmethod
     def de_campos(cls, campos: Mapping[str, Any]) -> "Consulta":
@@ -328,6 +334,10 @@ def compilar(
         ConsultaInvalidaError: si la métrica, una dimensión, un miembro o una fecha no valen.
     """
     metrica = _metrica(catalogo, consulta.metrica)
+    if consulta.orden not in ORDENES:
+        raise ConsultaInvalidaError(
+            f"Orden inválido: {consulta.orden}. Admite {', '.join(ORDENES)}"
+        )
     _validar_dimensiones(metrica, consulta)
     _validar_miembros(miembros, consulta.filtros)
     fechas = _resolver_fechas(catalogo, metrica, consulta)
@@ -351,7 +361,7 @@ def compilar(
     lineas = [_bloque_select(columnas)]
     lineas += _uniones(catalogo, metrica, (*agrupacion, *consulta.filtros), fechas)
     lineas += _bloque_where(condiciones)
-    lineas += _bloques_agrupacion(catalogo, agrupacion, corte)
+    lineas += _bloques_agrupacion(catalogo, agrupacion, corte, consulta.orden)
 
     return SqlCompilado(
         sql="\n".join(lineas) + ";",
@@ -367,18 +377,32 @@ def compilar(
     )
 
 
+def _criterios_orden(
+    catalogo: Catalogo, agrupacion: tuple[str, ...], corte: str | None, orden: str
+) -> list[str]:
+    ordenes = [_orden(catalogo.dimensiones[n], n, corte) for n in agrupacion]
+    propios = [criterio for criterio in ordenes if criterio]
+    libres = [n for n, criterio in zip(agrupacion, ordenes, strict=True) if not criterio]
+    if orden != ORDEN_NATURAL:
+        # El valor pedido va primero; el orden natural queda como desempate.
+        desempate = [*propios, *libres]
+        return [f"valor {DIRECCIONES[orden]} NULLS LAST", *(f"{c} ASC" for c in desempate)]
+    if not libres:
+        return propios
+    # Sin orden propio, primero las filas con más valor, que son las que entran en una tabla corta.
+    return [
+        *(f"{criterio} ASC" for criterio in propios),
+        "valor DESC",
+        *(f"{nombre} ASC" for nombre in libres),
+    ]
+
+
 def _bloques_agrupacion(
-    catalogo: Catalogo, agrupacion: tuple[str, ...], corte: str | None
+    catalogo: Catalogo, agrupacion: tuple[str, ...], corte: str | None, orden: str
 ) -> list[str]:
     if not agrupacion:
         return []
-    ordenes = [_orden(catalogo.dimensiones[n], n, corte) for n in agrupacion]
-    criterios = [orden for orden in ordenes if orden]
-    # Sin orden propio, primero las filas con más valor, que son las que entran en una tabla corta.
-    libres = [n for n, orden in zip(agrupacion, ordenes, strict=True) if not orden]
-    if libres:
-        criterios = [f"{criterio} ASC" for criterio in criterios]
-        criterios += ["valor DESC", *(f"{nombre} ASC" for nombre in libres)]
+    criterios = _criterios_orden(catalogo, agrupacion, corte, orden)
     # ALL y no los alias: «mes» y «anio» también son columnas de dim_fecha.
     if len(criterios) == 1:
         return ["GROUP BY ALL", f"ORDER BY {criterios[0]}"]
