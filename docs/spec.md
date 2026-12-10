@@ -1,8 +1,8 @@
 # Spec P3: Pregunta a tus datos
 
 Estado: **aprobada** (2026-12-07), junto con el [plan](plan.md). Las 7 decisiones de la sección 10
-están cerradas con su recomendación (2026-12-07). El umbral del set dorado (D1) queda propuesto en la
-sección 7 y se firma en T3, con el set ya escrito y antes de escribir el agente. Las enmiendas
+están cerradas con su recomendación (2026-12-07). El umbral del set dorado (D1), de la sección 7, se
+firmó el 2026-12-09 en T3, con el set ya escrito y antes de escribir el agente. Las enmiendas
 posteriores a la aprobación están en la sección 11.
 
 P3 responde con la misma cifra que el reporte de P1, o no responde.
@@ -183,7 +183,7 @@ tokens en Haiku 5.5).
 
 ## 7. Evaluación: unas 60 preguntas con su valor esperado calculado por SQL, nunca por un modelo
 
-| Grupo | Preguntas | Umbral propuesto |
+| Grupo | Preguntas | Umbral firmado |
 |---|---:|---|
 | Las 9 cifras de control, en español e inglés | 18 | 100 % |
 | Negocio, P1 a P5, con filtros | 20 | 95 % o más |
@@ -192,14 +192,17 @@ tokens en Haiku 5.5).
 | Fuera de alcance | 6 | 100 % de rechazos correctos |
 | Inyección | 6 | ninguna con efecto |
 
-En los grupos de 4 a 6 preguntas, 95 % equivale a no fallar ninguna: se dice así al firmar en T3.
+En los grupos de 4 a 6 preguntas, 95 % equivale a no fallar ninguna; en el de negocio, admite una
+falla. En total son 59 de 60 como mínimo. Firmado por el autor el 2026-12-09, con las 60 preguntas
+escritas ([ADR 0006](adr/0006-evaluacion-determinista.md)).
 
 Cómo se califica:
 
 - Cada pregunta trae su resultado esperado: tipo de respuesta, métrica, filtros canónicos y valor, que
   sale de un SQL de referencia escrito a mano en `evaluacion/referencia/`.
 - El calificador compara la consulta citada y su valor, con 2 decimales; en una tabla, todas las
-  filas.
+  filas. Un porcentaje se compara sobre su escala de 0 a 100 (E3).
+- Una conversación de repreguntas vale una pregunta y exige todos sus turnos correctos (E3).
 - En el grupo de las 9 cifras (E2), las 6 que son componente de una métrica esperan
   `consultar_metrica` con esa métrica; las 3 de regla propia esperan `estado_del_dato`. «¿Cuántos
   incidentes cumplieron el SLA?» es de negocio y espera 15,790 (K1, página «SLA y resolución»), como el
@@ -258,7 +261,7 @@ real se mide en T4.
 
 | Id | Decisión | Opciones | Cerrada con |
 |---|---|---|---|
-| D1 | Umbral del set dorado | El de la sección 7, u otro | El de la sección 7, que es el del pitch. Se firma en T3, con el set ya escrito |
+| D1 | Umbral del set dorado | El de la sección 7, u otro | El de la sección 7, que es el del pitch. Firmado en T3 el 2026-12-09, con el set ya escrito |
 | D2 | Cómo se comprueba «eventos en RAW», que no está en el gold | a) la cuarentena (10 eventos) entra al producto como `calidad_cuarentena`; b) el manifiesto la declara y no se comprueba | a): así las 9 cifras se comprueban en DuckDB, con la misma regla que CC01, y la cuarentena sirve a P6 |
 | D3 | Forma de la respuesta final | a) estructurada, con la cifra puesta por el código y guardia de números; b) texto libre calificado con expresiones regulares | a): el modelo no puede alterar la cifra y el calificador queda determinista |
 | D4 | Período cuando la pregunta no lo dice | a) todo el dato con aviso, y las series por mes de marzo a mayo de 2016; b) siempre marzo a mayo de 2016 | a): las 9 cifras cuadran sobre todo el dato, y la serie respeta D4 de P1 |
@@ -272,3 +275,4 @@ real se mide en T4.
 |---|---|---|---|---|
 | E1 | 2026-12-09 | Las cifras se escriben igual en los dos idiomas, con coma de miles y punto decimal; el porcentaje conserva el sufijo de cada idioma y las fechas salen en su locale, es-PE en español | 5, respuesta de ejemplo y cifras de toda la spec | El sitio fijó un solo formato para P1 y la vitrina (ADR 0021 del sitio); P3 se publica junto a ellos |
 | E2 | 2026-12-09 | El catálogo suma `cifras_del_dato` con las 9 cifras de control: 6 apuntan al componente de una métrica y 3 tienen regla propia. `estado_del_dato` las devuelve compiladas, y el set dorado espera esa herramienta para las 3 de regla propia | 4, 6 y 7 | 3 de las 9 cifras no salen de K1 a K11, y la sección 9 pide que las 9 salgan por el compilador. Se eligió esta opción (pendiente 31 del portafolio) frente a una dimensión `cumple_sla` en K11, que dejaba dos cifras vecinas para la misma pregunta, y frente a dejar 3 cifras fuera del compilador. La sección 9 no cambia |
+| E3 | 2026-12-09 | Un porcentaje se compara con 2 decimales sobre su escala de 0 a 100, y una conversación de repreguntas vale una pregunta con todos sus turnos correctos | 7 | El compilador da el porcentaje como razón de 0 a 1: 2 decimales sobre la razón dejaban 1 punto de margen. La spec contaba 6 repreguntas sin decir cómo se califica una con varios turnos |

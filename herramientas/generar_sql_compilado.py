@@ -37,14 +37,8 @@ def cargar_consultas(ruta: Path = RUTA_CONSULTAS) -> dict[str, Consulta]:
     Returns:
         La consulta de cada nombre de archivo.
     """
-    consultas = {}
-    for nombre, campos in yaml.safe_load(ruta.read_text(encoding="utf-8")).items():
-        campos["agrupacion"] = tuple(campos.get("agrupacion", ()))
-        campos["filtros"] = {
-            dimension: tuple(valores) for dimension, valores in campos.get("filtros", {}).items()
-        }
-        consultas[nombre] = Consulta(**campos)
-    return consultas
+    declaradas = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    return {nombre: Consulta.de_campos(campos) for nombre, campos in declaradas.items()}
 
 
 def texto_archivo(nombre: str, compilado: SqlCompilado) -> str:

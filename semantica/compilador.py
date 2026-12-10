@@ -47,6 +47,23 @@ class Consulta:
     hasta: date | None = None
     fecha_corte: date | None = None
 
+    @classmethod
+    def de_campos(cls, campos: Mapping[str, Any]) -> "Consulta":
+        """Arma una consulta desde los campos leídos de un YAML, con las listas como tuplas.
+
+        Args:
+            campos: los atributos de la consulta por su nombre.
+
+        Returns:
+            La consulta, sin validar contra el catálogo.
+        """
+        filtros = {
+            dimension: tuple(valores) for dimension, valores in campos.get("filtros", {}).items()
+        }
+        return cls(
+            **{**campos, "agrupacion": tuple(campos.get("agrupacion", ())), "filtros": filtros}
+        )
+
 
 @dataclass(frozen=True)
 class SqlCompilado:

@@ -1,0 +1,528 @@
+{
+  "huella": "34c010f86129a581e9d86a1ecda4222a7427358486b55fa33fe2959e5ea10847",
+  "producto": "gold-v1",
+  "valores": {
+    "antiguedad_mayo": [
+      {
+        "tramo_antiguedad": "0 a 1 días",
+        "valor": 236
+      },
+      {
+        "tramo_antiguedad": "2 a 7 días",
+        "valor": 150
+      },
+      {
+        "tramo_antiguedad": "8 a 30 días",
+        "valor": 448
+      },
+      {
+        "tramo_antiguedad": "Más de 30 días",
+        "valor": 412
+      }
+    ],
+    "backlog_abril": [
+      {
+        "valor": 1198
+      }
+    ],
+    "backlog_grupo70_marzo": [
+      {
+        "valor": 156
+      }
+    ],
+    "backlog_mayo": [
+      {
+        "valor": 1246
+      }
+    ],
+    "backlog_prioridad_abril": [
+      {
+        "prioridad": "1 - Critical",
+        "valor": 26
+      },
+      {
+        "prioridad": "2 - High",
+        "valor": 51
+      },
+      {
+        "prioridad": "3 - Moderate",
+        "valor": 1077
+      },
+      {
+        "prioridad": "4 - Low",
+        "valor": 44
+      }
+    ],
+    "cifras_control": [
+      {
+        "eventos_raw": 141712,
+        "eventos_transicion": 141702,
+        "incidentes": 24918,
+        "incidentes_resueltos": 24905,
+        "incidentes_en_sla": 15803,
+        "mediana_horas_resolucion": 16.08,
+        "promedio_horas_resolucion": 167.28,
+        "incidentes_reabiertos": 275,
+        "suma_reasignaciones": 23414
+      }
+    ],
+    "espera_grupo70_abril": [
+      {
+        "valor": 0.439822,
+        "numerador": 35748.3667,
+        "denominador": 81279.1348
+      }
+    ],
+    "espera_por_prioridad": [
+      {
+        "prioridad": "1 - Critical",
+        "valor": 0.460275,
+        "numerador": 33067.3663,
+        "denominador": 71842.6842
+      },
+      {
+        "prioridad": "2 - High",
+        "valor": 0.266902,
+        "numerador": 16601.9333,
+        "denominador": 62202.3001
+      },
+      {
+        "prioridad": "3 - Moderate",
+        "valor": 0.367229,
+        "numerador": 1410598.5653,
+        "denominador": 3841198.1062
+      },
+      {
+        "prioridad": "4 - Low",
+        "valor": 0.766763,
+        "numerador": 146349.8338,
+        "denominador": 190867.0328
+      }
+    ],
+    "espera_total": [
+      {
+        "valor": 0.38564,
+        "numerador": 1606617.6987,
+        "denominador": 4166110.1233
+      }
+    ],
+    "fuera_sla_critica_por_grupo": [
+      {
+        "grupo": "Group 10",
+        "valor": 2
+      },
+      {
+        "grupo": "Group 12",
+        "valor": 9
+      },
+      {
+        "grupo": "Group 13",
+        "valor": 2
+      },
+      {
+        "grupo": "Group 14",
+        "valor": 4
+      },
+      {
+        "grupo": "Group 15",
+        "valor": 18
+      },
+      {
+        "grupo": "Group 17",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 19",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 2",
+        "valor": 2
+      },
+      {
+        "grupo": "Group 20",
+        "valor": 2
+      },
+      {
+        "grupo": "Group 21",
+        "valor": 4
+      },
+      {
+        "grupo": "Group 22",
+        "valor": 7
+      },
+      {
+        "grupo": "Group 24",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 25",
+        "valor": 2
+      },
+      {
+        "grupo": "Group 28",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 3",
+        "valor": 8
+      },
+      {
+        "grupo": "Group 30",
+        "valor": 3
+      },
+      {
+        "grupo": "Group 31",
+        "valor": 18
+      },
+      {
+        "grupo": "Group 33",
+        "valor": 5
+      },
+      {
+        "grupo": "Group 36",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 37",
+        "valor": 15
+      },
+      {
+        "grupo": "Group 39",
+        "valor": 6
+      },
+      {
+        "grupo": "Group 45",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 48",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 53",
+        "valor": 0
+      },
+      {
+        "grupo": "Group 54",
+        "valor": 9
+      },
+      {
+        "grupo": "Group 55",
+        "valor": 11
+      },
+      {
+        "grupo": "Group 56",
+        "valor": 4
+      },
+      {
+        "grupo": "Group 57",
+        "valor": 12
+      },
+      {
+        "grupo": "Group 58",
+        "valor": 3
+      },
+      {
+        "grupo": "Group 60",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 61",
+        "valor": 2
+      },
+      {
+        "grupo": "Group 65",
+        "valor": 27
+      },
+      {
+        "grupo": "Group 66",
+        "valor": 17
+      },
+      {
+        "grupo": "Group 69",
+        "valor": 3
+      },
+      {
+        "grupo": "Group 70",
+        "valor": 12
+      },
+      {
+        "grupo": "Group 71",
+        "valor": 1
+      },
+      {
+        "grupo": "Group 72",
+        "valor": 35
+      },
+      {
+        "grupo": "Group 73",
+        "valor": 4
+      },
+      {
+        "grupo": "Group 76",
+        "valor": 5
+      },
+      {
+        "grupo": "Sin grupo",
+        "valor": 5
+      }
+    ],
+    "fuera_sla_por_prioridad": [
+      {
+        "prioridad": "1 - Critical",
+        "valor": 265
+      },
+      {
+        "prioridad": "2 - High",
+        "valor": 406
+      },
+      {
+        "prioridad": "3 - Moderate",
+        "valor": 8321
+      },
+      {
+        "prioridad": "4 - Low",
+        "valor": 123
+      }
+    ],
+    "mttr_por_canal": [
+      {
+        "canal": "Direct opening",
+        "valor": 20.920825
+      },
+      {
+        "canal": "Email",
+        "valor": 141.234747
+      },
+      {
+        "canal": "Phone",
+        "valor": 166.502743
+      },
+      {
+        "canal": "Self service",
+        "valor": 302.151163
+      }
+    ],
+    "mttr_telefono": [
+      {
+        "valor": 166.502743
+      }
+    ],
+    "mttr_telefono_abril": [
+      {
+        "valor": 95.796708
+      }
+    ],
+    "reapertura_mar_may": [
+      {
+        "valor": 0.010021,
+        "numerador": 234,
+        "denominador": 23350
+      }
+    ],
+    "reapertura_por_canal": [
+      {
+        "canal": "Direct opening",
+        "valor": 0,
+        "numerador": 0,
+        "denominador": 4
+      },
+      {
+        "canal": "Email",
+        "valor": 0.016949,
+        "numerador": 1,
+        "denominador": 59
+      },
+      {
+        "canal": "Phone",
+        "valor": 0.011019,
+        "numerador": 272,
+        "denominador": 24684
+      },
+      {
+        "canal": "Self service",
+        "valor": 0.012658,
+        "numerador": 2,
+        "denominador": 158
+      }
+    ],
+    "reasignaciones_por_prioridad": [
+      {
+        "prioridad": "1 - Critical",
+        "valor": 1.155556,
+        "numerador": 312,
+        "denominador": 270
+      },
+      {
+        "prioridad": "2 - High",
+        "valor": 1.460784,
+        "numerador": 596,
+        "denominador": 408
+      },
+      {
+        "prioridad": "3 - Moderate",
+        "valor": 0.932285,
+        "numerador": 21877,
+        "denominador": 23466
+      },
+      {
+        "prioridad": "4 - Low",
+        "valor": 0.812661,
+        "numerador": 629,
+        "denominador": 774
+      }
+    ],
+    "reasignaciones_prioridad_mar_may": [
+      {
+        "prioridad": "1 - Critical",
+        "valor": 1.168627,
+        "numerador": 298,
+        "denominador": 255
+      },
+      {
+        "prioridad": "2 - High",
+        "valor": 1.466334,
+        "numerador": 588,
+        "denominador": 401
+      },
+      {
+        "prioridad": "3 - Moderate",
+        "valor": 0.934016,
+        "numerador": 21530,
+        "denominador": 23051
+      },
+      {
+        "prioridad": "4 - Low",
+        "valor": 0.839726,
+        "numerador": 613,
+        "denominador": 730
+      }
+    ],
+    "resolucion_por_mes": [
+      {
+        "mes": "2016-03",
+        "valor": 26.6667,
+        "p90": 288.4267
+      },
+      {
+        "mes": "2016-04",
+        "valor": 3.725,
+        "p90": 309.86167
+      },
+      {
+        "mes": "2016-05",
+        "valor": 1.9167,
+        "p90": 247.2217
+      }
+    ],
+    "resolucion_prioridad_alta": [
+      {
+        "valor": 38.2333,
+        "p90": 381.5667
+      }
+    ],
+    "resolucion_telefono": [
+      {
+        "valor": 15.59165,
+        "p90": 360.2883
+      }
+    ],
+    "sla_critica": [
+      {
+        "valor": 0.018519,
+        "numerador": 5,
+        "denominador": 270
+      }
+    ],
+    "sla_mar_may": [
+      {
+        "valor": 0.662184,
+        "numerador": 15462,
+        "denominador": 23350
+      }
+    ],
+    "sla_por_prioridad": [
+      {
+        "prioridad": "1 - Critical",
+        "valor": 0.018519,
+        "numerador": 5,
+        "denominador": 270
+      },
+      {
+        "prioridad": "2 - High",
+        "valor": 0.004902,
+        "numerador": 2,
+        "denominador": 408
+      },
+      {
+        "prioridad": "3 - Moderate",
+        "valor": 0.645341,
+        "numerador": 15141,
+        "denominador": 23462
+      },
+      {
+        "prioridad": "4 - Low",
+        "valor": 0.839216,
+        "numerador": 642,
+        "denominador": 765
+      }
+    ],
+    "sla_total": [
+      {
+        "valor": 0.634009,
+        "numerador": 15790,
+        "denominador": 24905
+      }
+    ],
+    "traspasos_70_a_39": [
+      {
+        "valor": 974,
+        "cambios_sin_grupo": 0
+      }
+    ],
+    "volumen_critica": [
+      {
+        "valor": 270
+      }
+    ],
+    "volumen_enero_2017": [
+      {
+        "valor": 94
+      }
+    ],
+    "volumen_grupo70": [
+      {
+        "valor": 9444
+      }
+    ],
+    "volumen_por_mes": [
+      {
+        "mes": "2016-03",
+        "valor": 8995
+      },
+      {
+        "mes": "2016-04",
+        "valor": 7934
+      },
+      {
+        "mes": "2016-05",
+        "valor": 7508
+      }
+    ],
+    "volumen_telefono_por_mes": [
+      {
+        "mes": "2016-03",
+        "valor": 8959
+      },
+      {
+        "mes": "2016-04",
+        "valor": 7934
+      },
+      {
+        "mes": "2016-05",
+        "valor": 7508
+      }
+    ]
+  }
+}
