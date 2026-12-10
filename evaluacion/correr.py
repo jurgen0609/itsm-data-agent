@@ -7,8 +7,8 @@ Salidas   : la corrida, cada turno, cada llamada y cada consulta en ``datos/ctrl
             informe en ``datos/informes/<corrida>.json``, con modelo, esfuerzo, fecha, resultado
             por grupo y costo.
 Ejecución : ``.venv/Scripts/python -m evaluacion.correr`` (el set completo) o con
-            ``--preguntas C01,N03`` (un subconjunto). Gasta API: el tope por corrida está en
-            ``config/agente.toml``.
+            ``--preguntas C01,N03`` o ``--limite 6`` (un subconjunto). Gasta API: el tope por
+            corrida está en ``config/agente.toml``.
 """
 
 import argparse
@@ -183,9 +183,37 @@ def armar_resultado(
     }
 
 
+def elegir_preguntas(
+    conjunto: Conjunto, preguntas: str | None, limite: int | None
+) -> list[str] | None:
+    """Traduce los argumentos a las preguntas que se corren.
+
+    Args:
+        conjunto: set dorado.
+        preguntas: ids separados por coma.
+        limite: cantidad de preguntas, desde la primera del set.
+
+    Returns:
+        Los ids a correr; None corre el set completo.
+
+    Raises:
+        ValueError: si el límite no está entre 1 y el tamaño del set.
+    """
+    if preguntas:
+        return preguntas.split(",")
+    total = len(conjunto.preguntas)
+    if limite is None or limite == total:
+        return None
+    if not 1 <= limite <= total:
+        raise ValueError(f"Límite inválido: {limite}, el set tiene {total} preguntas")
+    return [pregunta.id for pregunta in conjunto.preguntas[:limite]]
+
+
 def _argumentos(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Corre el set dorado contra el agente.")
-    parser.add_argument("--preguntas", help="ids separados por coma; sin él, el set completo")
+    grupo = parser.add_mutually_exclusive_group()
+    grupo.add_argument("--preguntas", help="ids separados por coma; sin él, el set completo")
+    grupo.add_argument("--limite", type=int, help="corre solo las primeras N preguntas del set")
     return parser.parse_args(argv)
 
 
@@ -201,11 +229,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     argumentos = _argumentos(argv)
-    ids = argumentos.preguntas.split(",") if argumentos.preguntas else None
     configuracion = leer_configuracion()
     precio = leer_precio(configuracion.modelo)
     cargar_clave()
     conjunto = cargar_conjunto()
+    ids = elegir_preguntas(conjunto, argumentos.preguntas, argumentos.limite)
     datos = abrir_datos()
     huella_set, valores = cargar_valores(conjunto, datos)
     contexto = Contexto(datos.catalogo, datos.miembros, valores, conjunto.marca_testigo)

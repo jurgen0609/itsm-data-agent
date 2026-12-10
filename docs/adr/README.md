@@ -14,3 +14,4 @@ consecuencias se anota al final como seguimiento.
 | [0004](0004-duckdb-sobre-el-producto-gold.md) | El agente lee DuckDB armado desde el producto gold-v1 de P1, con la cuarentena | T1 | 2026-12-07 | aceptada |
 | [0005](0005-respuesta-estructurada-y-guardia.md) | La respuesta es estructurada, el código pone cada cifra y una guardia vigila los números | T4 | 2026-12-10 | aceptada |
 | [0006](0006-evaluacion-determinista.md) | El agente se evalúa sin modelo juez, contra un set congelado, en 3 corridas seguidas | T3 | 2026-12-09 | aceptada |
+| [0007](0007-regresion-grabada-y-evaluacion-manual.md) | El CI repite las respuestas grabadas y la evaluación en vivo se lanza a mano | T5 | 2026-12-10 | aceptada |

@@ -111,8 +111,8 @@ el esquema interno del productor.
 | semantica | Cada métrica contra su SQL de referencia | CI y local | rapido |
 | regresion | El set completo con respuestas grabadas: mismas consultas y mismos valores, sin API | CI y local | completo |
 | seguridad | gitleaks sobre la historia | CI y local | completo |
-| evaluacion | La última corrida en vivo cumple el umbral y su huella de set y de prompt coincide con la actual; si el prompt cambió, NO-GO hasta correrla otra vez | Local, con el informe versionado en `docs/qa/` | completo |
-| documentacion | Enlaces del README, ADR referenciados y cifras del README iguales a las de la última corrida | Local | completo |
+| evaluacion | Las 3 últimas corridas completas con el modelo, el set y el prompt actuales cumplen el umbral; si algo cambió, NO-GO hasta correrlas otra vez ([ADR 0007](adr/0007-regresion-grabada-y-evaluacion-manual.md)) | CI y local, con los informes versionados en `docs/qa/` | completo |
+| documentacion | Enlaces relativos, ADR e índice, sin punto medio ni raya larga; desde T6, las cifras del README iguales a las de la última corrida | CI y local | completo |
 
 La evaluación en vivo corre en `evaluacion.yml`, que solo se lanza a mano (`workflow_dispatch`, que en
 un repo público solo puede disparar quien tiene escritura) y usa el secreto con un tope de preguntas.
