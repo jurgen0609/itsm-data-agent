@@ -27,7 +27,7 @@ p03-itsm-data-agent/
   agente/         bucle.py, herramientas.py, prompt.py, respuesta.py (estructura y guardia),
                   costo.py, ctrl.py, cli.py
   evaluacion/     preguntas.yaml, referencia/*.sql, calificador.py, correr.py, grabaciones/
-  herramientas/   descargar_gold.py, gate_qa.py, generar_galeria.py
+  herramientas/   descargar_gold.py, generar_sql_compilado.py, gate_qa.py, generar_galeria.py
   config/         agente.toml (modelo, esfuerzo, topes), precios.toml (con fecha y fuente)
   pruebas/        unitarias/, integracion/ (sobre el DuckDB real), sql_compilado/
   docs/           spec.md, plan.md, arquitectura.md, metricas.md, galeria.md, adr/, qa/

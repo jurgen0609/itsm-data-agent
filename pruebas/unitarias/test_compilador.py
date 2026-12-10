@@ -1,0 +1,137 @@
+"""Pruebas del validador del catálogo y de lo que el compilador rechaza antes de generar SQL.
+
+Entradas  : el catálogo de ``semantica/`` y miembros simulados; no leen el producto gold.
+Salidas   : ninguna.
+"""
+
+from datetime import date
+
+import pytest
+import yaml
+
+from semantica.catalogo import (
+    RUTA_DIMENSIONES,
+    RUTA_METRICAS,
+    CatalogoInvalidoError,
+    cargar_catalogo,
+)
+from semantica.compilador import Consulta, ConsultaInvalidaError, compilar
+
+CORTE = date(2016, 5, 31)
+MIEMBROS = {
+    "prioridad": ("1 - Critical", "2 - High"),
+    "grupo": ("Group 70", "Sin grupo"),
+    "grupo_origen": ("Group 20",),
+    "estado": ("Active",),
+    "tramo_antiguedad": ("0 a 1 días", "Más de 30 días"),
+}
+CATALOGO = cargar_catalogo()
+
+
+def test_el_catalogo_tiene_las_11_metricas_y_las_9_cifras():
+    assert list(CATALOGO.metricas) == [f"K{numero}" for numero in range(1, 12)]
+    assert len(CATALOGO.cifras) == 9
+
+
+def test_cada_razon_declara_numerador_y_denominador():
+    razones = [m for m in CATALOGO.metricas.values() if m["tipo"] == "razon"]
+    assert [m["id"] for m in razones] == ["K1", "K7", "K9", "K10"]
+    assert all({"numerador", "denominador"} <= set(m["componentes"]) for m in razones)
+
+
+def test_cada_metrica_abre_una_pagina_de_p1_con_page_name():
+    paginas = {metrica["pagina"] for metrica in CATALOGO.metricas.values()}
+    assert paginas <= set(CATALOGO.reporte["paginas"]) == {f"p{n}" for n in range(1, 7)}
+    for pagina in CATALOGO.reporte["paginas"]:
+        enlace = CATALOGO.enlace(pagina)
+        assert enlace.startswith("https://app.powerbi.com/view?r=")
+        assert enlace.endswith(f"&pageName={pagina}")
+
+
+@pytest.mark.parametrize(
+    ("anterior", "nuevo", "mensaje"),
+    [
+        ("pagina: p2", "pagina: p9", "Página inválida"),
+        ("advertencias: [meta_sla]", "advertencias: [otra]", "Advertencia inválida"),
+        ("roles_fecha: [evento]", "roles_fecha: [apertura]", "Rol de fecha inválido"),
+        ("componente: denominador", "componente: otro", "Componente inválido"),
+        ("metrica: K11", "metrica: K12", "Métrica inválida"),
+    ],
+)
+def test_una_referencia_inexistente_invalida_el_catalogo(tmp_path, anterior, nuevo, mensaje):
+    ruta = tmp_path / "metricas.yaml"
+    texto = RUTA_METRICAS.read_text(encoding="utf-8")
+    assert anterior in texto
+    ruta.write_text(texto.replace(anterior, nuevo, 1), encoding="utf-8")
+    with pytest.raises(CatalogoInvalidoError, match=mensaje):
+        cargar_catalogo(ruta, RUTA_DIMENSIONES)
+
+
+def test_una_metrica_con_una_dimension_de_otro_hecho_invalida_el_catalogo(tmp_path):
+    contenido = yaml.safe_load(RUTA_METRICAS.read_text(encoding="utf-8"))
+    contenido["metricas"][0]["dimensiones"] = ["estado"]
+    ruta = tmp_path / "metricas.yaml"
+    ruta.write_text(yaml.safe_dump(contenido, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(CatalogoInvalidoError, match="no llega al hecho"):
+        cargar_catalogo(ruta, RUTA_DIMENSIONES)
+
+
+@pytest.mark.parametrize(
+    ("consulta", "mensaje"),
+    [
+        (Consulta("K12"), "Métrica inválida"),
+        (Consulta("K1", ("estado",)), "Dimensión inválida"),
+        (Consulta("K1", filtros={"color": ("rojo",)}), "Dimensión inválida"),
+        (Consulta("K1", ("prioridad", "prioridad")), "Agrupación inválida"),
+        (Consulta("K1", filtros={"grupo": ("Group 999",)}), "Miembro inválido"),
+        (Consulta("K1", filtros={"grupo": ()}), "no trae ningún miembro"),
+        (Consulta("K1", filtros={"mes": ("2016-03",)}), "se filtra con el período"),
+        (Consulta("K1", rol_fecha="evento"), "Rol de fecha inválido"),
+        (Consulta("K1", fecha_corte=CORTE), "no admite fecha de corte"),
+        (Consulta("K1", desde=CORTE, hasta=date(2016, 3, 1)), "Período inválido"),
+        (Consulta("K5"), "exige una fecha de corte"),
+        (Consulta("K6", desde=CORTE, fecha_corte=CORTE), "no admite período"),
+        (Consulta("K5", ("mes",), fecha_corte=CORTE), "Dimensión inválida"),
+    ],
+)
+def test_lo_que_el_catalogo_no_declara_falla_antes_del_sql(consulta, mensaje):
+    with pytest.raises(ConsultaInvalidaError, match=mensaje):
+        compilar(CATALOGO, MIEMBROS, consulta)
+
+
+def test_un_miembro_mal_escrito_sugiere_el_parecido():
+    consulta = Consulta("K1", filtros={"grupo": ("group 70",)})
+    with pytest.raises(ConsultaInvalidaError, match="Parecidos: Group 70"):
+        compilar(CATALOGO, MIEMBROS, consulta)
+
+
+def test_los_valores_viajan_como_parametros_y_no_en_el_texto():
+    consulta = Consulta(
+        "K1",
+        filtros={"grupo": ("Sin grupo", "Group 70")},
+        desde=date(2016, 3, 1),
+        hasta=CORTE,
+    )
+    compilado = compilar(CATALOGO, MIEMBROS, consulta)
+    assert compilado.parametros == (date(2016, 3, 1), CORTE, "Group 70", "Sin grupo")
+    assert "Group 70" not in compilado.sql
+    assert "2016" not in compilado.sql
+    assert compilado.filtros == (("grupo", ("Group 70", "Sin grupo")),)
+
+
+def test_sin_periodo_la_respuesta_avisa_la_concentracion():
+    compilado = compilar(CATALOGO, MIEMBROS, Consulta("K1"))
+    assert compilado.advertencias == ("meta_sla", "concentracion")
+    assert compilado.desde is None
+
+
+def test_una_serie_por_mes_sin_periodo_muestra_marzo_a_mayo_y_lo_avisa():
+    compilado = compilar(CATALOGO, MIEMBROS, Consulta("K11", ("mes",)))
+    assert (compilado.desde, compilado.hasta) == (date(2016, 3, 1), CORTE)
+    assert compilado.advertencias == ("serie_representativa",)
+
+
+def test_la_antiguedad_agrupa_por_tramo_aunque_no_se_pida():
+    compilado = compilar(CATALOGO, MIEMBROS, Consulta("K6", fecha_corte=CORTE))
+    assert compilado.agrupacion == ("tramo_antiguedad",)
+    assert compilado.parametros == (CORTE,)

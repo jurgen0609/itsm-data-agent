@@ -1,0 +1,12 @@
+# Configuración de gitleaks (local y CI): las reglas por defecto, con una sola excepción.
+# El enlace público de Publish to Web de Power BI (app.powerbi.com/view?r=...) lleva un token base64 que empieza
+# igual que una clave de Grafana. Es público por diseño: abre el reporte de P1 sin cuenta (ADR 0004 de P1).
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Enlace público de Publish to Web de Power BI"
+targetRules = ["grafana-api-key"]
+regexTarget = "line"
+regexes = ['''https://app\.powerbi\.com/view\?r=''']

@@ -1,0 +1,332 @@
+# Propósito : declara las métricas K1 a K11 y las cifras del dato que el compilador puede calcular.
+# Entradas  : ninguna; lo lee semantica/catalogo.py.
+# Salidas   : el catálogo cerrado: hecho y grano, población, componentes, dimensiones, advertencias
+#             y página de P1 de cada métrica.
+#
+# Las definiciones son las de la sección 6 de la spec de P1 y sus medidas DAX. El modelo solo
+# elige identificadores de este archivo: nunca escribe SQL.
+
+# Del dato publicado en gold-v1: último evento y período con el 98.1 % de las aperturas (D4 de P1).
+fin_del_dato: 2017-02-18
+periodo_representativo: {desde: 2016-03-01, hasta: 2016-05-31}
+
+reporte:
+  url: https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9
+  paginas:
+    p1: Resumen
+    p2: SLA y resolución
+    p3: Backlog
+    p4: Flujo
+    p5: Tiempo en espera
+    p6: Calidad de datos
+
+hechos:
+  incidente:
+    tabla: hecho_incidente
+    alias: inc
+    grano: {es: un incidente, en: one incident}
+  transicion:
+    tabla: hecho_transicion
+    alias: tra
+    grano: {es: un evento del log, en: one log event}
+
+# «{corte}» se reemplaza por el parámetro de la fecha de corte.
+poblaciones:
+  todos:
+    texto: {es: Todos los incidentes., en: All incidents.}
+    condiciones: []
+  con_resolucion:
+    texto:
+      es: Incidentes con fecha de resolución; quedan fuera los que no la tienen.
+      en: Incidents with a resolution date; the ones without it are left out.
+    condiciones:
+      - inc.FechaResolucion IS NOT NULL
+  abiertos_al_corte:
+    texto:
+      es: Incidentes abiertos y sin resolver al cierre de la fecha de corte.
+      en: Incidents opened and still unresolved at the end of the cutoff date.
+    condiciones:
+      - inc.FechaApertura < CAST({corte} AS DATE) + 1
+      # El fin es la resolución y, sin ella, el cierre.
+      - >-
+        COALESCE(inc.FechaResolucion, inc.FechaCierre, CAST({corte} AS DATE) + 1)
+        >= CAST({corte} AS DATE) + 1
+  cambios_de_grupo:
+    texto:
+      es: Eventos del log en que cambia el grupo asignado.
+      en: Log events where the assigned group changes.
+    condiciones:
+      - tra.IdGrupo <> tra.IdGrupoAnterior
+
+advertencias:
+  meta_sla:
+    es: La meta de SLA de la fuente no es pública; el dato dice si se cumplió, no contra qué plazo.
+    en: The source does not publish its SLA targets; the data says whether it was met, not against what deadline.
+  secundaria_a_mediana:
+    es: El promedio es secundario a la mediana, porque pocos casos muy largos lo inflan.
+    en: The average is secondary to the median, because a few very long cases inflate it.
+  espera_aproximada:
+    es: Es una aproximación, porque el log no trae todas las actualizaciones de cada incidente.
+    en: This is an approximation, because the log does not carry every update of each incident.
+  concentracion:
+    es: El 98.1 % de los incidentes se abre entre marzo y mayo de 2016.
+    en: 98.1% of incidents were opened between March and May 2016.
+  serie_representativa:
+    es: La serie muestra marzo a mayo de 2016; el resto del dato existe y se puede pedir con un período.
+    en: The series shows March to May 2016; the rest of the data exists and can be requested with a period.
+
+metricas:
+  - id: K1
+    nombre: {es: "% en SLA", en: "% within SLA"}
+    definicion:
+      es: Incidentes que cumplen el SLA entre incidentes con fecha de resolución.
+      en: Incidents that meet the SLA over incidents with a resolution date.
+    tipo: razon
+    unidad: porcentaje
+    hecho: incidente
+    poblacion: con_resolucion
+    componentes:
+      numerador: COUNT_IF(inc.CumpleSla)
+      denominador: COUNT(*)
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion, apertura, cierre]
+    dimensiones: &dimensiones_incidente
+      [prioridad, categoria, subcategoria, grupo, ubicacion, canal, dia, mes, trimestre, anio]
+    advertencias: [meta_sla]
+    pagina: p2
+
+  - id: K2
+    nombre: {es: Incidentes fuera de SLA, en: Incidents outside SLA}
+    definicion:
+      es: Incidentes con fecha de resolución que no cumplen el SLA.
+      en: Incidents with a resolution date that do not meet the SLA.
+    tipo: conteo
+    unidad: incidentes
+    hecho: incidente
+    poblacion: con_resolucion
+    componentes:
+      valor: COUNT_IF(NOT inc.CumpleSla)
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion, apertura, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: [meta_sla]
+    pagina: p2
+
+  - id: K3
+    nombre: {es: "Tiempo de resolución, mediana", en: "Resolution time, median"}
+    definicion:
+      es: Horas calendario de la apertura a la fecha de resolución derivada; mediana y p90.
+      en: Calendar hours from opening to the derived resolution date; median and p90.
+    tipo: mediana
+    unidad: horas
+    hecho: incidente
+    poblacion: con_resolucion
+    # DOUBLE evita que la interpolación se trunque a los 4 decimales de la columna.
+    componentes:
+      valor: MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE))
+      p90: QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9)
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion, apertura, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: []
+    pagina: p2
+
+  - id: K4
+    nombre: {es: MTTR, en: MTTR}
+    definicion:
+      es: Promedio de las horas calendario de la apertura a la resolución.
+      en: Average calendar hours from opening to resolution.
+    tipo: promedio
+    unidad: horas
+    hecho: incidente
+    poblacion: con_resolucion
+    componentes:
+      valor: AVG(inc.HorasAResolucion)
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion, apertura, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: [secundaria_a_mediana]
+    pagina: p2
+
+  - id: K5
+    nombre: {es: Backlog a una fecha, en: Backlog at a date}
+    definicion:
+      es: Incidentes abiertos hasta la fecha de corte y sin resolver al cierre de ese día.
+      en: Incidents opened by the cutoff date and still unresolved at the end of that day.
+    tipo: foto
+    unidad: incidentes
+    hecho: incidente
+    poblacion: abiertos_al_corte
+    componentes:
+      valor: COUNT(*)
+    fecha_por_defecto: null
+    roles_fecha: []
+    dimensiones: [prioridad, categoria, subcategoria, grupo, ubicacion, canal, tramo_antiguedad]
+    advertencias: []
+    pagina: p3
+
+  - id: K6
+    nombre: {es: Antigüedad del backlog, en: Backlog age}
+    definicion:
+      es: Backlog a la fecha de corte por tramo de días desde la apertura.
+      en: Backlog at the cutoff date by band of days since opening.
+    tipo: foto
+    unidad: incidentes
+    hecho: incidente
+    poblacion: abiertos_al_corte
+    componentes:
+      valor: COUNT(*)
+    fecha_por_defecto: null
+    roles_fecha: []
+    dimensiones: [prioridad, categoria, subcategoria, grupo, ubicacion, canal, tramo_antiguedad]
+    agrupacion_fija: [tramo_antiguedad]
+    advertencias: []
+    pagina: p3
+
+  - id: K7
+    nombre: {es: Reasignaciones promedio, en: Average reassignments}
+    definicion:
+      es: Suma de reasignaciones entre incidentes.
+      en: Sum of reassignments over incidents.
+    tipo: razon
+    unidad: reasignaciones
+    hecho: incidente
+    poblacion: todos
+    componentes:
+      numerador: SUM(inc.CantidadReasignaciones)
+      denominador: COUNT(*)
+    fecha_por_defecto: apertura
+    roles_fecha: [apertura, resolucion, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: []
+    pagina: p4
+
+  - id: K8
+    nombre: {es: Traspasos entre grupos, en: Handoffs between groups}
+    definicion:
+      es: Eventos en que cambia el grupo, con origen y destino conocidos; los cambios con «Sin grupo» se cuentan aparte.
+      en: Events where the group changes, with known source and target; changes involving «Sin grupo» are counted apart.
+    tipo: conteo
+    unidad: traspasos
+    hecho: transicion
+    poblacion: cambios_de_grupo
+    componentes:
+      valor: COUNT_IF(tra.EsTraspasoGrupo)
+      cambios_sin_grupo: COUNT_IF(NOT tra.EsTraspasoGrupo)
+    fecha_por_defecto: evento
+    roles_fecha: [evento]
+    dimensiones:
+      [prioridad, categoria, subcategoria, ubicacion, canal, grupo_origen, grupo_destino, estado,
+       dia, mes, trimestre, anio]
+    advertencias: []
+    pagina: p4
+
+  - id: K9
+    nombre: {es: Tasa de reapertura, en: Reopen rate}
+    definicion:
+      es: Incidentes con alguna reapertura entre incidentes con fecha de resolución.
+      en: Incidents reopened at least once over incidents with a resolution date.
+    tipo: razon
+    unidad: porcentaje
+    hecho: incidente
+    poblacion: con_resolucion
+    componentes:
+      numerador: COUNT_IF(inc.CantidadReaperturas > 0)
+      denominador: COUNT(*)
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion, apertura, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: []
+    pagina: p4
+
+  - id: K10
+    nombre: {es: "% del tiempo en espera", en: "% of time waiting"}
+    definicion:
+      es: Horas en los 4 estados «Awaiting» entre horas de la apertura a la resolución.
+      en: Hours in the 4 «Awaiting» states over hours from opening to resolution.
+    tipo: razon
+    unidad: porcentaje
+    hecho: incidente
+    poblacion: con_resolucion
+    componentes:
+      numerador: SUM(inc.HorasEnEspera)
+      denominador: SUM(inc.HorasAResolucion)
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion, apertura, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: [espera_aproximada]
+    pagina: p5
+
+  - id: K11
+    nombre: {es: Volumen de incidentes, en: Incident volume}
+    definicion:
+      es: Incidentes abiertos.
+      en: Opened incidents.
+    tipo: conteo
+    unidad: incidentes
+    hecho: incidente
+    poblacion: todos
+    componentes:
+      valor: COUNT(inc.NumeroIncidente)
+    fecha_por_defecto: apertura
+    roles_fecha: [apertura, resolucion, cierre]
+    dimensiones: *dimensiones_incidente
+    advertencias: []
+    pagina: p1
+
+# Las 9 cifras de control, con el código de cfg.cifra_control de P1 (E2 de la spec). Las que salen de
+# una métrica nombran su componente y no repiten la definición; las demás declaran su regla.
+cifras_del_dato:
+  - codigo: eventos_raw
+    nombre: {es: Eventos en RAW, en: Events in RAW}
+    # Un evento puede romper más de una regla: en RAW cuenta una vez, como en el cuadre CC01 de P1.
+    regla:
+      grano: {es: un evento de la fuente, en: one source event}
+      poblacion: {es: Transiciones más eventos en cuarentena., en: Transitions plus quarantined events.}
+      partes:
+        - {tabla: hecho_transicion AS tra, expresion: COUNT(tra.IdEvento)}
+        - {tabla: calidad_cuarentena AS cua, expresion: COUNT(DISTINCT cua.IdEvento)}
+  - codigo: eventos_transicion
+    nombre: {es: Eventos en hecho_transicion, en: Events in hecho_transicion}
+    regla:
+      grano: {es: un evento del log, en: one log event}
+      poblacion: {es: Todos los eventos publicados., en: All published events.}
+      partes:
+        - {tabla: hecho_transicion AS tra, expresion: COUNT(tra.IdEvento)}
+  - codigo: incidentes
+    nombre: {es: Incidentes, en: Incidents}
+    metrica: K11
+    componente: valor
+  - codigo: incidentes_resueltos
+    nombre: {es: Incidentes con fecha de resolución, en: Incidents with a resolution date}
+    metrica: K1
+    componente: denominador
+  - codigo: incidentes_en_sla
+    nombre:
+      es: Incidentes con made_sla verdadero en el dato
+      en: Incidents with made_sla true in the data
+    regla:
+      grano: {es: un incidente, en: one incident}
+      poblacion:
+        es: Todos los incidentes, con o sin fecha de resolución.
+        en: All incidents, with or without a resolution date.
+      partes:
+        - {tabla: hecho_incidente AS inc, expresion: COUNT_IF(inc.CumpleSla)}
+  - codigo: mediana_horas_resolucion
+    nombre: {es: Mediana de horas a resolución, en: Median hours to resolution}
+    metrica: K3
+    componente: valor
+    decimales: 2
+  - codigo: promedio_horas_resolucion
+    nombre: {es: Promedio de horas a resolución, en: Average hours to resolution}
+    metrica: K4
+    componente: valor
+    decimales: 2
+  - codigo: incidentes_reabiertos
+    nombre: {es: Incidentes reabiertos, en: Reopened incidents}
+    metrica: K9
+    componente: numerador
+  - codigo: suma_reasignaciones
+    nombre: {es: Suma de reasignaciones, en: Sum of reassignments}
+    metrica: K7
+    componente: numerador

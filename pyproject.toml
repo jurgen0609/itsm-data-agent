@@ -18,6 +18,8 @@ ejecucion = [
     "duckdb==2.0.1",
     # Cliente HTTP de la descarga del producto, el mismo de P1; el SDK anthropic también lo usa.
     "httpx2==2.16.2",
+    # Lectura del catálogo semántico y de las consultas de referencia.
+    "pyyaml==6.0.4",
 ]
 desarrollo = [
     {include-group = "ejecucion"},

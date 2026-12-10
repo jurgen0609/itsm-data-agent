@@ -14,29 +14,31 @@ Cada línea dice quién la puso: el modelo o el código.
 ```text
 > ¿Cuál es la mediana de horas a resolución?
 
-16,08 horas
+16.08 horas
 K3 Tiempo de resolución, mediana. Horas calendario de la apertura a la fecha de resolución derivada.
-Población: 24.905 incidentes con fecha de resolución; quedan fuera 13 sin resolución.
+Población: 24,905 incidentes con fecha de resolución; quedan fuera 13 sin resolución.
 Filtros: ninguno. Período: todo el dato, hasta el 18 de febrero de 2017.
-Aviso: el 98,1 % de los incidentes se abre entre marzo y mayo de 2016.
-SELECT median(HorasAResolucion)
-FROM hecho_incidente
-WHERE FechaResolucion IS NOT NULL
+Aviso: el 98.1 % de los incidentes se abre entre marzo y mayo de 2016.
+SELECT
+    MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor
+    , QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9) AS p90
+FROM hecho_incidente AS inc
+WHERE inc.FechaResolucion IS NOT NULL;
 Compruébalo en el reporte: página «SLA y resolución».
 ```
 
 | Línea | Quién la pone |
 |---|---|
-| La cifra, 16,08 horas | código: sale de la consulta, nunca del texto del modelo |
+| La cifra, 16.08 horas | código: sale de la consulta, nunca del texto del modelo |
 | La métrica y su definición | el modelo elige entre las 11 métricas del catálogo |
 | La población | catálogo: la misma regla que la spec de P1 |
 | Filtros y período | el modelo elige y el código valida |
-| El aviso del 98,1 % | catálogo: advertencia de D4 de P1 |
+| El aviso del 98.1 % | catálogo: advertencia de D4 de P1 |
 | El SQL | compilador, sobre DuckDB en solo lectura |
 | El enlace a la página | catálogo: enlace a la página de P1 |
 
 La respuesta de ejemplo usa una de las 9 cifras de control de P1, así que su valor ya está acordado.
-El SQL es ilustrativo: el real lo genera el compilador en T2. Tokens, caché, costo y latencia de esta
+El SQL es el que emite el compilador. Tokens, caché, costo y latencia de esta
 pregunta quedan en `ctrl.llamada`.
 
 ## 1. Alcance: las 11 métricas de P1 por pregunta, sin SQL libre
@@ -77,15 +79,15 @@ Tablas del producto: las 7 dimensiones (`dim_fecha`, `dim_prioridad`, `dim_categ
 
 | Cifra de control | Valor | Cómo se comprueba en DuckDB |
 |---|---:|---|
-| Eventos en RAW | 141.712 | Transiciones más cuarentena, como el cuadre CC01 de P1 (D2) |
-| Eventos en `hecho_transicion` | 141.702 | Conteo de filas |
-| Incidentes en `hecho_incidente` | 24.918 | Conteo de filas |
-| Incidentes con fecha de resolución | 24.905 | `FechaResolucion` no nula |
-| Incidentes con `made_sla` verdadero | 15.803 | `CumpleSla = 1` |
-| Mediana de horas a resolución | 16,08 | `median`, con 2 decimales |
-| Promedio de horas a resolución | 167,28 | `avg`, con 2 decimales |
+| Eventos en RAW | 141,712 | Transiciones más cuarentena, como el cuadre CC01 de P1 (D2) |
+| Eventos en `hecho_transicion` | 141,702 | Conteo de filas |
+| Incidentes en `hecho_incidente` | 24,918 | Conteo de filas |
+| Incidentes con fecha de resolución | 24,905 | `FechaResolucion` no nula |
+| Incidentes con `made_sla` verdadero | 15,803 | `CumpleSla = 1` |
+| Mediana de horas a resolución | 16.08 | `median`, con 2 decimales |
+| Promedio de horas a resolución | 167.28 | `avg`, con 2 decimales |
 | Incidentes con `reopen_count` mayor que 0 | 275 | `CantidadReaperturas > 0` |
-| Suma de `reassignment_count` | 23.414 | Suma de `CantidadReasignaciones` |
+| Suma de `reassignment_count` | 23,414 | Suma de `CantidadReasignaciones` |
 
 Regla de arranque, con severidad FRENA como CC01: si la huella no coincide o una de las 9 cifras no
 cuadra, el agente no responde y dice por qué. La descarga es idempotente: con la huella ya
@@ -156,8 +158,8 @@ y no tienen resolución. P1 hace la misma distinción: su K1 usa `Incidentes En 
 | Pregunta dentro del catálogo | Elige métrica, agrupación y filtros; el compilador arma el SQL con los valores como parámetros, nunca concatenados, y DuckDB lo corre en solo lectura | Set dorado: métrica y filtros esperados, valor igual al del SQL de referencia |
 | Respuesta final | Estructurada con `output_config.format`: tipo de respuesta, consultas citadas, supuestos y un texto breve. La cifra, la definición, los filtros, el SQL y el enlace los agrega el código desde la consulta y el catálogo (D3) | El calificador lee la estructura, no el texto libre |
 | Un número en el texto que no salió de una consulta | La guardia lo detecta; un reintento, y si persiste, la respuesta sale solo con los campos estructurados | Pruebas de la guardia y casos de inyección que piden otra cifra |
-| Idioma | Responde en el de la pregunta: cifras en es-PE (16,08; 24.905) o en inglés (16.08; 24,905) | Las 9 cifras se preguntan en los dos idiomas |
-| Sin período en la pregunta | Todo el dato, con el aviso del 98,1 %; una serie por mes muestra marzo a mayo de 2016 y avisa que el resto existe (D4) | Preguntas de negocio con y sin período |
+| Idioma | Responde en el de la pregunta. Las cifras son iguales en los dos idiomas, con coma de miles y punto decimal (16.08; 24,905); el porcentaje lleva espacio en español (98.1 %) y no en inglés (98.1%); las fechas salen en la locale de cada idioma, es-PE en español (E1) | Las 9 cifras se preguntan en los dos idiomas |
+| Sin período en la pregunta | Todo el dato, con el aviso del 98.1 %; una serie por mes muestra marzo a mayo de 2016 y avisa que el resto existe (D4) | Preguntas de negocio con y sin período |
 | Fecha relativa («el mes pasado») | Se resuelve contra el fin del dato, el 18 de febrero de 2017, y la respuesta lo dice | Casos ambiguos del set |
 | Backlog sin fecha de corte | Pide la fecha y sugiere el 31 de mayo de 2016, último día del período representativo | Casos ambiguos del set |
 | Ambigüedad real | Pide aclarar, o declara el supuesto en la respuesta | Interpretaciones admitidas, listadas por caso |
@@ -214,8 +216,8 @@ Cómo se califica:
 | Tope | Valor inicial |
 |---|---:|
 | Llamadas al modelo por pregunta | 6 |
-| `max_tokens` por llamada, pensamiento incluido | 4.096 |
-| Costo por pregunta | 0,02 USD |
+| `max_tokens` por llamada, pensamiento incluido | 4,096 |
+| Costo por pregunta | 0.02 USD |
 | Costo por corrida del set | 2 USD |
 | Filas por consulta | 50 |
 | Clave de API del portafolio | 20 USD al mes |
@@ -231,11 +233,11 @@ Qué queda en `datos/ctrl.duckdb`:
 El gold se abre con `read_only=True` y `ctrl` vive en otro archivo: el agente nunca escribe sobre el
 dato.
 
-Precios verificados el 7 de diciembre de 2026, por millón de tokens: `claude-haiku-5-5`, 0,10 USD de
-entrada y 0,50 de salida con prompts de 100K tokens o menos, y lectura de caché a 0,1 veces la
+Precios verificados el 7 de diciembre de 2026, por millón de tokens: `claude-haiku-5-5`, 0.10 USD de
+entrada y 0.50 de salida con prompts de 100K tokens o menos, y lectura de caché a 0.1 veces la
 entrada; `claude-sonnet-5-5`, 2 y 10. Van en `config/precios.toml` con fecha y fuente. El pensamiento
 adaptativo de Haiku 5.5 viene encendido y se cobra como salida: el esfuerzo se fija en la
-configuración (D5). Estimado del pitch: unos 0,003 USD por pregunta y 0,5 USD por corrida del set; el
+configuración (D5). Estimado del pitch: unos 0.003 USD por pregunta y 0.5 USD por corrida del set; el
 real se mide en T4.
 
 ## 9. Criterio de hecho: la vara de calidad, aplicada a P3
@@ -268,7 +270,5 @@ real se mide en T4.
 
 | Id | Fecha | Qué cambia | Secciones | Motivo |
 |---|---|---|---|---|
+| E1 | 2026-12-09 | Las cifras se escriben igual en los dos idiomas, con coma de miles y punto decimal; el porcentaje conserva el sufijo de cada idioma y las fechas salen en su locale, es-PE en español | 5, respuesta de ejemplo y cifras de toda la spec | El sitio fijó un solo formato para P1 y la vitrina (ADR 0021 del sitio); P3 se publica junto a ellos |
 | E2 | 2026-12-09 | El catálogo suma `cifras_del_dato` con las 9 cifras de control: 6 apuntan al componente de una métrica y 3 tienen regla propia. `estado_del_dato` las devuelve compiladas, y el set dorado espera esa herramienta para las 3 de regla propia | 4, 6 y 7 | 3 de las 9 cifras no salen de K1 a K11, y la sección 9 pide que las 9 salgan por el compilador. Se eligió esta opción (pendiente 31 del portafolio) frente a una dimensión `cumple_sla` en K11, que dejaba dos cifras vecinas para la misma pregunta, y frente a dejar 3 cifras fuera del compilador. La sección 9 no cambia |
-
-E1, aprobada el 2026-12-09, cambia el formato de las cifras y las fechas (ADR 0021 del sitio) en la
-sección 5 y en la respuesta de ejemplo. Se escribe en T2, en esta tabla y antes de E2.

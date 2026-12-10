@@ -8,7 +8,9 @@ max_line_length = 120
 # Por defecto se salta los archivos de más de 20 KB y aun así reporta «All Finished!»: un falso verde.
 large_file_skip_byte_limit = 0
 # CP02: la capitalización de identificadores la fija el esquema del producto gold-v1, no el linter.
-exclude_rules = CP02
+# ST06: las columnas salen en el orden de la agrupación pedida y después el valor, aunque la primera
+# sea un cálculo, como el trimestre.
+exclude_rules = CP02, ST06
 
 [sqlfluff:indentation]
 indent_unit = space

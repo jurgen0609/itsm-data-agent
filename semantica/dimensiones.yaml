@@ -1,0 +1,114 @@
+# Propósito : declara las dimensiones y los roles de fecha con que el compilador agrupa y filtra.
+# Entradas  : ninguna; lo lee semantica/catalogo.py.
+# Salidas   : por dimensión, su tabla del producto gold y la clave con que se une a cada hecho.
+#
+# Los miembros válidos salen de las tablas del producto, incluidos los de «Sin dato».
+
+roles_fecha:
+  apertura: {hecho: incidente, clave: inc.IdFechaApertura}
+  resolucion: {hecho: incidente, clave: inc.IdFechaResolucion}
+  cierre: {hecho: incidente, clave: inc.IdFechaCierre}
+  evento: {hecho: transicion, clave: tra.IdFechaEvento}
+
+dimensiones:
+  # Una clave «inc.» en el hecho transicion llega por el incidente del evento, como en P1.
+  prioridad:
+    tipo: tabla
+    nombre: {es: prioridad, en: priority}
+    tabla: dim_prioridad
+    alias: pri
+    clave: IdPrioridad
+    columna: NombrePrioridad
+    orden: NivelPrioridad
+    claves: {incidente: inc.IdPrioridad, transicion: inc.IdPrioridad}
+  categoria:
+    tipo: tabla
+    nombre: {es: categoría, en: category}
+    tabla: dim_categoria
+    alias: cat
+    clave: IdCategoria
+    columna: NombreCategoria
+    claves: {incidente: inc.IdCategoria, transicion: inc.IdCategoria}
+  subcategoria:
+    tipo: tabla
+    nombre: {es: subcategoría, en: subcategory}
+    tabla: dim_categoria
+    alias: cat
+    clave: IdCategoria
+    columna: NombreSubcategoria
+    claves: {incidente: inc.IdCategoria, transicion: inc.IdCategoria}
+  grupo:
+    tipo: tabla
+    nombre: {es: grupo final, en: final group}
+    tabla: dim_grupo
+    alias: grp
+    clave: IdGrupo
+    columna: NombreGrupo
+    claves: {incidente: inc.IdGrupo}
+  grupo_origen:
+    tipo: tabla
+    nombre: {es: grupo origen, en: source group}
+    tabla: dim_grupo
+    alias: gor
+    clave: IdGrupo
+    columna: NombreGrupo
+    claves: {transicion: tra.IdGrupoAnterior}
+  grupo_destino:
+    tipo: tabla
+    nombre: {es: grupo destino, en: target group}
+    tabla: dim_grupo
+    alias: gde
+    clave: IdGrupo
+    columna: NombreGrupo
+    claves: {transicion: tra.IdGrupo}
+  ubicacion:
+    tipo: tabla
+    nombre: {es: ubicación, en: location}
+    tabla: dim_ubicacion
+    alias: ubi
+    clave: IdUbicacion
+    columna: NombreUbicacion
+    claves: {incidente: inc.IdUbicacion, transicion: inc.IdUbicacion}
+  canal:
+    tipo: tabla
+    nombre: {es: canal, en: channel}
+    tabla: dim_canal
+    alias: can
+    clave: IdCanal
+    columna: NombreCanal
+    claves: {incidente: inc.IdCanal, transicion: inc.IdCanal}
+  estado:
+    tipo: tabla
+    nombre: {es: estado, en: state}
+    tabla: dim_estado
+    alias: est
+    clave: IdEstado
+    columna: NombreEstado
+    orden: Orden
+    claves: {transicion: tra.IdEstado}
+  dia:
+    tipo: tiempo
+    nombre: {es: día, en: day}
+    expresion: fec.Fecha
+  mes:
+    tipo: tiempo
+    nombre: {es: mes, en: month}
+    expresion: fec.AnioMes
+  trimestre:
+    tipo: tiempo
+    nombre: {es: trimestre, en: quarter}
+    expresion: CONCAT(fec.Anio, '-T', fec.Trimestre)
+  anio:
+    tipo: tiempo
+    nombre: {es: año, en: year}
+    expresion: CAST(fec.Anio AS INTEGER)
+  # Días calendario de la apertura a la fecha de corte, con los tramos de K6 de P1.
+  tramo_antiguedad:
+    tipo: tramo
+    nombre: {es: tramo de antigüedad, en: age band}
+    expresion: DATE_DIFF('day', CAST(inc.FechaApertura AS DATE), CAST({corte} AS DATE))
+    tramos:
+      - {nombre: 0 a 1 días, hasta: 1}
+      - {nombre: 2 a 7 días, hasta: 7}
+      - {nombre: 8 a 30 días, hasta: 30}
+      - {nombre: Más de 30 días}

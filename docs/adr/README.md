@@ -8,4 +8,5 @@ consecuencias se anota al final como seguimiento.
 
 | ADR | Decisión | Tramo | Fecha | Estado |
 |---|---|---|---|---|
+| [0003](0003-capa-semantica-cerrada.md) | El agente consulta una capa semántica cerrada, no escribe SQL, y las cifras del dato están en el catálogo | T2 | 2026-12-09 | aceptada |
 | [0004](0004-duckdb-sobre-el-producto-gold.md) | El agente lee DuckDB armado desde el producto gold-v1 de P1, con la cuarentena | T1 | 2026-12-07 | aceptada |

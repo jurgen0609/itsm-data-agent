@@ -1,0 +1,26 @@
+# Propósito : declara la consulta que cada SQL de referencia responde, una por métrica.
+# Entradas  : ninguna; la leen las pruebas y herramientas/generar_sql_compilado.py.
+# Salidas   : por nombre de archivo, los campos de la consulta del compilador.
+
+k01_pct_en_sla:
+  {metrica: K1, agrupacion: [prioridad], desde: 2016-03-01, hasta: 2016-05-31}
+k02_fuera_de_sla:
+  {metrica: K2, agrupacion: [grupo], filtros: {prioridad: [3 - Moderate]}}
+k03_tiempo_resolucion:
+  {metrica: K3, agrupacion: [mes]}
+k04_mttr:
+  {metrica: K4, filtros: {canal: [Phone]}, desde: 2016-03-01, hasta: 2016-05-31}
+k05_backlog:
+  {metrica: K5, agrupacion: [prioridad], fecha_corte: 2016-05-31}
+k06_antiguedad:
+  {metrica: K6, fecha_corte: 2016-05-31}
+k07_reasignaciones:
+  {metrica: K7, agrupacion: [categoria]}
+k08_traspasos:
+  {metrica: K8, agrupacion: [grupo_origen, grupo_destino], desde: 2016-03-01, hasta: 2016-05-31}
+k09_reapertura:
+  {metrica: K9, agrupacion: [trimestre]}
+k10_espera:
+  {metrica: K10, agrupacion: [prioridad]}
+k11_volumen:
+  {metrica: K11, agrupacion: [canal], rol_fecha: resolucion, desde: 2016-04-01}
