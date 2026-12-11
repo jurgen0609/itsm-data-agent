@@ -5,6 +5,9 @@ cifra que el reporte de [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-
 El modelo elige la métrica y los filtros de un catálogo cerrado. El código escribe el SQL, pone cada número en la
 respuesta y deja el enlace a la página del reporte donde comprobarlo.
 
+**[Ver el caso en el sitio](https://jurgenmaldonado.com/proyectos/itsm-data-agent/)**: el problema, las
+decisiones y los resultados en una página.
+
 > **English summary:** an AI agent that answers IT service desk questions in Spanish or English with the same
 > figures as the Power BI report of [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e). Claude
 > Haiku 5.5 picks one of 11 metrics, filters and grouping from a closed semantic catalog through 4 strict tools; the
@@ -14,7 +17,8 @@ respuesta y deja el enlace a la página del reporte donde comprobarlo.
 > figures, business questions, follow-ups, ambiguous, out of scope and prompt injection) is graded by code, with a
 > threshold signed before the agent was written and met in 3 runs in a row. Every call is audited with tokens,
 > cache, cost and latency. CI replays the recorded API responses without calling the API, under a GO or NO-GO
-> quality gate, and 8 ADRs record the decisions. The documentation is in Spanish.
+> quality gate, and 8 ADRs record the decisions. The documentation is in Spanish. [Case study in
+> English](https://jurgenmaldonado.com/en/projects/itsm-data-agent/).
 >
 > <!-- vitrina:cifras-en -->
 > **60 of 60 questions right** in the latest full run of the golden set, on December 10, 2026, with Claude Haiku 5.5 at `low` effort: 0.0357 USD in total, 0.00060 USD per question on average and 0.00108 USD at the p90 ([report](docs/qa/evaluacion-2026-12-10-f2611c54.json)).
