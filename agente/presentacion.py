@@ -103,13 +103,11 @@ ROLES = {
         "apertura": "apertura",
         "resolucion": "resolución",
         "cierre": "cierre",
-        "evento": "evento",
     },
     "en": {
         "apertura": "opening",
         "resolucion": "resolution",
         "cierre": "closing",
-        "evento": "event",
     },
 }
 
@@ -264,10 +262,12 @@ def _sql(citada: Citada, idioma: str) -> list[str]:
     return lineas
 
 
-def _enlace(catalogo: Catalogo, citada: Citada, idioma: str) -> str:
+def _enlace(catalogo: Catalogo, citada: Citada, idioma: str) -> list[str]:
     pagina = citada.consulta.compilado.pagina
+    if pagina is None:
+        return []
     titulo = catalogo.reporte["paginas"][pagina]
-    return f"{TEXTOS[idioma]['enlace'].format(pagina=titulo)}: {catalogo.enlace(pagina)}"
+    return [f"{TEXTOS[idioma]['enlace'].format(pagina=titulo)}: {catalogo.enlace(pagina)}"]
 
 
 def _metrica(catalogo: Catalogo, citada: Citada, idioma: str) -> list[str]:
@@ -312,13 +312,14 @@ def presentar_cita(catalogo: Catalogo, citada: Citada, idioma: str) -> str:
         idioma: ``es`` o ``en``.
 
     Returns:
-        Titular o tabla, definición, población, filtros, período, avisos, SQL y enlace.
+        Titular o tabla, definición, población, filtros, período, avisos, SQL y enlace, si la
+        cifra está en el reporte.
     """
     if citada.consulta.consulta is None:
         lineas = _cifras(catalogo, citada, idioma)
     else:
         lineas = _metrica(catalogo, citada, idioma)
-    return "\n".join([*lineas, *_sql(citada, idioma), _enlace(catalogo, citada, idioma)])
+    return "\n".join([*lineas, *_sql(citada, idioma), *_enlace(catalogo, citada, idioma)])
 
 
 def presentar(catalogo: Catalogo, armado: Armado) -> str:

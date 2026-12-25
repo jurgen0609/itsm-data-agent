@@ -3,7 +3,8 @@
 **Pregunta a tus datos: un agente de IA que responde preguntas sobre la mesa de servicio de TI con la misma
 cifra que el reporte de [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e), o no responde.**
 El modelo elige la métrica y los filtros de un catálogo cerrado. El código escribe el SQL, pone cada número en la
-respuesta y deja el enlace a la página del reporte donde comprobarlo.
+respuesta y deja el enlace a la página del reporte donde comprobarlo. El reporte muestra marzo a mayo de 2016: si la
+respuesta usa otras fechas, aplica la misma definición y lo avisa.
 
 **[Ver el caso en el sitio](https://jurgenmaldonado.com/proyectos/itsm-data-agent/)**: el problema, las
 decisiones y los resultados en una página.
@@ -13,7 +14,8 @@ decisiones y los resultados en una página.
 > Haiku 5.5 picks one of 11 metrics, filters and grouping from a closed semantic catalog through 4 strict tools; the
 > code compiles the SQL on DuckDB over the versioned `gold-v1` data product, writes every figure into the answer
 > and a number guard rejects any figure the model did not take from a query. Each answer carries the definition,
-> the population, the filters, the SQL and a link to the report page. A golden set of 60 questions (control
+> the population, the filters, the SQL and a link to the report page, with a notice when its dates fall outside the
+> March to May 2016 period that the report shows. A golden set of 60 questions (control
 > figures, business questions, follow-ups, ambiguous, out of scope and prompt injection) is graded by code, with a
 > threshold signed before the agent was written and met in 3 runs in a row. Every call is audited with tokens,
 > cache, cost and latency. CI replays the recorded API responses without calling the API, under a GO or NO-GO
@@ -21,7 +23,7 @@ decisiones y los resultados en una página.
 > English](https://jurgenmaldonado.com/en/projects/itsm-data-agent/).
 >
 > <!-- vitrina:cifras-en -->
-> **60 of 60 questions right** in the latest full run of the golden set, on December 10, 2026, with Claude Haiku 5.5 at `low` effort: 0.0357 USD in total, 0.00060 USD per question on average and 0.00108 USD at the p90 ([report](docs/qa/evaluacion-2026-12-10-f2611c54.json)).
+> **60 of 60 questions right** in the latest full run of the golden set, on December 25, 2026, with Claude Haiku 5.5 at `low` effort: 0.0319 USD in total, 0.00053 USD per question on average and 0.00096 USD at the p90 ([report](docs/qa/evaluacion-2026-12-25-8bd960ac.json)).
 > <!-- /vitrina:cifras-en -->
 
 [![Sesión de la CLI: backlog al 31 de mayo de 2016, la repregunta por prioridad y una pregunta en inglés](docs/img/demo-poster.png)](docs/video/demo.mp4)
@@ -42,12 +44,12 @@ mismas definiciones del reporte, y si la pregunta no cabe en ellas, el agente lo
 
 | Pregunta de negocio | Métricas | Página del reporte |
 |---|---|---|
-| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1 % en SLA, K2 fuera de SLA | SLA y resolución |
-| ¿Cuánto tarda la resolución? | K3 mediana y p90, K4 MTTR | SLA y resolución |
+| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1 % en SLA, K2 fuera de SLA | Cumplimiento de SLA |
+| ¿Cuánto tarda la resolución? | K3 mediana y p90, K4 MTTR | Cumplimiento de SLA (K3), Resumen del servicio (K4) |
 | ¿Cuánto backlog había a una fecha y qué antigüedad tenía? | K5, K6 | Backlog |
-| ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7 reasignaciones, K8 traspasos, K9 reapertura | Flujo |
-| ¿Cuánto de la vida de un ticket es espera? | K10 | Tiempo en espera |
-| ¿Cuántos incidentes entraron? | K11 | Resumen |
+| ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7 reasignaciones, K8 traspasos, K9 reapertura | Traspasos entre grupos |
+| ¿Cuánto de la vida de un ticket es espera? | K10 | Tiempo de espera |
+| ¿Cuántos incidentes entraron? | K11 | Resumen del servicio |
 
 Por prioridad, categoría, grupo, canal, ubicación o período, con repreguntas dentro de la misma conversación. Lo
 que el dato no tiene (costos, satisfacción, técnicos, pronósticos) se rechaza con una explicación, y las
@@ -60,7 +62,7 @@ instrucciones escondidas en una pregunta no tienen efecto. Definiciones completa
 ```text
 > ¿Cuál es la mediana de horas a resolución?
 
-La mediana de horas de apertura a resolución sobre todo el dato es la cifra que muestra el código debajo. Es una mediana, así que no está afectada por los incidentes de tiempo muy largo; el promedio se verá aparte si lo pides.
+La mediana del tiempo de resolución en todo el dato es la cifra que se muestra debajo, medida en horas calendario desde la apertura hasta la resolución.
 
 16.08 horas
 horas a resolución en el percentil 90: 361.14
@@ -69,16 +71,17 @@ Población: Incidentes con fecha de resolución; quedan fuera los que no la tien
 Filtros: ninguno.
 Período: todo el dato, hasta el 18 de febrero de 2017.
 Aviso: El 98.1 % de los incidentes se abre entre marzo y mayo de 2016.
+Aviso: El reporte solo muestra marzo a mayo de 2016; esta cifra incluye otras fechas.
 SELECT
     MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor
     , QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9) AS p90
 FROM hecho_incidente AS inc
 WHERE inc.FechaResolucion IS NOT NULL;
-Compruébalo en el reporte: página «SLA y resolución»: https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2
+Compruébalo en el reporte: página «Cumplimiento de SLA»: https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2
 
-Supuesto: Se usó todo el dato, sin período ni filtros, con la fecha de resolución como fecha por defecto de K3.
+Supuesto: Se usa todo el dato, sin período ni filtros, con la fecha de resolución como referencia por defecto de la métrica.
 
-Supuesto: Se tomó «cuánto tardamos en resolver» como la mediana de horas calendario de apertura a resolución (K3), no el promedio.
+Supuesto: La mediana de horas calendario desde la apertura hasta la resolución (K3) es la lectura principal de «cuánto tardamos en resolver».
 ```
 <!-- /vitrina:ejemplo -->
 
@@ -89,7 +92,7 @@ Supuesto: Se tomó «cuánto tardamos en resolver» como la mediana de horas cal
 | La métrica, su definición y la población | el catálogo, con las definiciones de la spec de P1 |
 | Filtros, período y avisos | el modelo los elige entre valores cerrados; el código los valida y los escribe |
 | El SQL | el compilador, sobre DuckDB en solo lectura |
-| El enlace | el catálogo: la página del reporte de P1 donde está la misma cifra |
+| El enlace | el catálogo: la página del reporte de P1 donde está la métrica, con la misma cifra de marzo a mayo de 2016 |
 
 ## Cómo está construido
 
@@ -132,7 +135,7 @@ modelo. Un calificador determinista compara la consulta citada y su valor. El um
 escribir el agente y se exige en 3 corridas seguidas ([ADR 0006](docs/adr/0006-evaluacion-determinista.md)).
 
 <!-- vitrina:cifras -->
-**60 de 60 preguntas correctas** en la última corrida completa del set dorado, el 10 de diciembre de 2026, con Claude Haiku 5.5 en esfuerzo `low`: 0.0357 USD en total, 0.00060 USD por pregunta en promedio y 0.00108 USD en el p90 ([informe](docs/qa/evaluacion-2026-12-10-f2611c54.json)).
+**60 de 60 preguntas correctas** en la última corrida completa del set dorado, el 25 de diciembre de 2026, con Claude Haiku 5.5 en esfuerzo `low`: 0.0319 USD en total, 0.00053 USD por pregunta en promedio y 0.00096 USD en el p90 ([informe](docs/qa/evaluacion-2026-12-25-8bd960ac.json)).
 
 | Grupo | Aciertos | Umbral firmado |
 |---|---:|---:|

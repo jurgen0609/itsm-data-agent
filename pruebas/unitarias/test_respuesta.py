@@ -253,8 +253,8 @@ def test_presentar_en_ingles_con_tabla_truncada():
 
 def test_presentar_cifra_del_dato():
     fila = {"eventos_raw": 141712, "incidentes": 24918}
-    hecha = ConsultaHecha("c1", ESTADO_DEL_DATO, None, compilado(pagina="p6"), (fila,), 1)
+    hecha = ConsultaHecha("c1", ESTADO_DEL_DATO, None, compilado(pagina=None), (fila,), 1)
     citas = [{"id_consulta": "c1", "destacar": "eventos_raw"}]
     texto = presentar(CATALOGO, armar(salida(citas=citas), {"c1": hecha}, 1))
     assert texto.startswith("Eventos en RAW: 141,712\n")
-    assert "Calidad de datos" in texto
+    assert "app.powerbi.com" not in texto

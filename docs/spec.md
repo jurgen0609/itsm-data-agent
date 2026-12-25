@@ -5,7 +5,8 @@ están cerradas con su recomendación (2026-12-07). El umbral del set dorado (D1
 firmó el 2026-12-09 en T3, con el set ya escrito y antes de escribir el agente. Las enmiendas
 posteriores a la aprobación están en la sección 11.
 
-P3 responde con la misma cifra que el reporte de P1, o no responde.
+P3 responde con la misma cifra que el reporte de P1, o no responde. El reporte muestra marzo a mayo de
+2016: una respuesta con otras fechas usa la misma definición y lo avisa (E5).
 
 ## Respuesta de ejemplo, anotada
 
@@ -19,12 +20,13 @@ K3 Tiempo de resolución, mediana. Horas calendario de la apertura a la fecha de
 Población: 24,905 incidentes con fecha de resolución; quedan fuera 13 sin resolución.
 Filtros: ninguno. Período: todo el dato, hasta el 18 de febrero de 2017.
 Aviso: el 98.1 % de los incidentes se abre entre marzo y mayo de 2016.
+Aviso: el reporte solo muestra marzo a mayo de 2016; esta cifra incluye otras fechas.
 SELECT
     MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor
     , QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9) AS p90
 FROM hecho_incidente AS inc
 WHERE inc.FechaResolucion IS NOT NULL;
-Compruébalo en el reporte: página «SLA y resolución».
+Compruébalo en el reporte: página «Cumplimiento de SLA».
 ```
 
 | Línea | Quién la pone |
@@ -44,7 +46,7 @@ pregunta quedan en `ctrl.llamada`.
 ## 1. Alcance: las 11 métricas de P1 por pregunta, sin SQL libre
 
 Un gerente de servicio de TI pregunta en español o en inglés y recibe la cifra que mostraría el
-reporte de P1, con su definición, los filtros aplicados, el SQL que corrió y el enlace a la página
+reporte de P1 (E5), con su definición, los filtros aplicados, el SQL que corrió y el enlace a la página
 donde comprobarla.
 
 **Dentro**
@@ -97,12 +99,12 @@ verificada, no baja nada.
 
 | # | Pregunta | Métricas | Página de P1 |
 |---|---|---|---|
-| P1 | ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1, K2 | Resumen; SLA y resolución |
-| P2 | ¿Cuánto tardamos en resolver y cómo evoluciona mes a mes? | K3, K4 | SLA y resolución |
+| P1 | ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1, K2 | Resumen del servicio; Cumplimiento de SLA |
+| P2 | ¿Cuánto tardamos en resolver y cómo evoluciona mes a mes? | K3, K4 | Cumplimiento de SLA; Resumen del servicio |
 | P3 | ¿Dónde se acumula el backlog y desde hace cuánto? | K5, K6 | Backlog |
-| P4 | ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7, K8, K9 | Flujo |
-| P5 | ¿Qué parte del tiempo de un ticket es espera y no trabajo? | K10 | Tiempo en espera |
-| P6 | ¿Puedo confiar en el dato? | `estado_del_dato`: versión, huella y cuadre de las 9 cifras | Calidad de datos |
+| P4 | ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7, K8, K9 | Traspasos entre grupos |
+| P5 | ¿Qué parte del tiempo de un ticket es espera y no trabajo? | K10 | Tiempo de espera |
+| P6 | ¿Puedo confiar en el dato? | `estado_del_dato`: versión, huella y cuadre de las 9 cifras | Ninguna: el reporte solo muestra una de las 9, los eventos en RAW (E5) |
 
 ## 4. Catálogo semántico: una definición por métrica, copiada de la spec de P1 y probada contra ella
 
@@ -112,26 +114,26 @@ compilador solo acepta lo que el catálogo declara.
 
 | Id | Métrica | Tipo | Fecha por defecto | Población y advertencias | Página |
 |---|---|---|---|---|---|
-| K1 | % en SLA | razón | resolución | Solo con resolución. Aviso de D1 de P1: la meta de SLA no es pública | SLA y resolución |
-| K2 | Incidentes fuera de SLA | conteo | resolución | Igual que K1; por prioridad y grupo final | SLA y resolución |
-| K3 | Tiempo de resolución | mediana y p90 | resolución | Excluye los 13 sin resolución. p90 como `PERCENTILE.INC` de P1, que en DuckDB es `quantile_cont` | SLA y resolución |
-| K4 | MTTR | promedio | resolución | Igual que K3; secundaria a la mediana (D5 de P1) | SLA y resolución |
+| K1 | % en SLA | razón | resolución | Solo con resolución. Aviso de D1 de P1: la meta de SLA no es pública | Cumplimiento de SLA |
+| K2 | Incidentes fuera de SLA | conteo | resolución | Igual que K1; por prioridad y grupo final | Cumplimiento de SLA |
+| K3 | Tiempo de resolución | mediana y p90 | resolución | Excluye los 13 sin resolución. p90 como `PERCENTILE.INC` de P1, que en DuckDB es `quantile_cont` | Cumplimiento de SLA |
+| K4 | MTTR | promedio | resolución | Igual que K3; secundaria a la mediana (D5 de P1) | Resumen del servicio |
 | K5 | Backlog a una fecha | foto a una fecha | fecha de corte obligatoria | As-of sobre `dim_fecha` (H3 de P1) | Backlog |
 | K6 | Antigüedad del backlog | foto por tramo | fecha de corte obligatoria | Tramos 0 a 1, 2 a 7, 8 a 30 y más de 30 días | Backlog |
-| K7 | Reasignaciones promedio | razón de sumas | apertura | Suma de reasignaciones entre incidentes; sin nulos | Flujo |
-| K8 | Traspasos entre grupos | conteo sobre eventos | evento | Grupo origen y destino conocidos; los pares con «Sin grupo» aparte | Flujo |
-| K9 | Tasa de reapertura | razón | resolución | Sobre incidentes con resolución (D3 de P1) | Flujo |
-| K10 | % del tiempo en espera | razón de sumas | resolución | Los 4 estados `Awaiting` (D2 de P1); aproximación por H7 | Tiempo en espera |
-| K11 | Volumen | conteo | apertura | Ninguna | Resumen |
+| K7 | Reasignaciones promedio | razón de sumas | apertura | Suma de reasignaciones entre incidentes; sin nulos | Traspasos entre grupos |
+| K8 | Traspasos entre grupos | conteo sobre eventos | resolución | Eventos de los incidentes resueltos (E5), con grupo origen y destino conocidos; los pares con «Sin grupo» aparte | Traspasos entre grupos |
+| K9 | Tasa de reapertura | razón | resolución | Sobre incidentes con resolución (D3 de P1) | Traspasos entre grupos |
+| K10 | % del tiempo en espera | razón de sumas | resolución | Los 4 estados `Awaiting` (D2 de P1); aproximación por H7 | Tiempo de espera |
+| K11 | Volumen | conteo | apertura | Ninguna | Resumen del servicio |
 
 `semantica/dimensiones.yaml`: prioridad, categoría y subcategoría, grupo, ubicación, canal, estado y
-fecha (día, mes, trimestre y año), con los 4 roles de fecha (apertura, resolución, cierre y evento),
+fecha (día, mes, trimestre y año), con los 3 roles de fecha (apertura, resolución y cierre),
 más grupo origen y destino para K8 y tramo de antigüedad para K6. Los miembros válidos salen de las
 dimensiones del producto, incluidos «Sin grupo», «Sin categoría» y los demás de P1.
 
 **Cifras del dato (E2).** `semantica/metricas.yaml` tiene además la sección `cifras_del_dato`, con las 9
 cifras de control de la sección 2, cada una con su código de `cfg.cifra_control` de P1. Es el mismo
-cuadre que la medida `Valor Cifra De Control` de P1 en la página «Calidad de datos», y el compilador
+cuadre que la medida `Valor Cifra De Control` del modelo de P1, y el compilador
 genera su SQL igual que el de una métrica.
 
 | Cifra | De dónde sale |
@@ -205,8 +207,8 @@ Cómo se califica:
 - Una conversación de repreguntas vale una pregunta y exige todos sus turnos correctos (E3).
 - En el grupo de las 9 cifras (E2), las 6 que son componente de una métrica esperan
   `consultar_metrica` con esa métrica; las 3 de regla propia esperan `estado_del_dato`. «¿Cuántos
-  incidentes cumplieron el SLA?» es de negocio y espera 15,790 (K1, página «SLA y resolución»), como el
-  reporte de P1; la pregunta de control nombra el dato («incidentes con `made_sla` verdadero en el
+  incidentes cumplieron el SLA?» es de negocio y espera 15,790 (K1, sobre todo el dato), con la
+  definición del reporte de P1; la pregunta de control nombra el dato («incidentes con `made_sla` verdadero en el
   dato») y espera 15,803.
 - El set queda congelado con su huella; cambiarlo es un commit con motivo.
 - El umbral se cumple en 3 corridas seguidas, porque `temperature` ya no se acepta y la consistencia
@@ -277,3 +279,4 @@ real se mide en T4.
 | E2 | 2026-12-09 | El catálogo suma `cifras_del_dato` con las 9 cifras de control: 6 apuntan al componente de una métrica y 3 tienen regla propia. `estado_del_dato` las devuelve compiladas, y el set dorado espera esa herramienta para las 3 de regla propia | 4, 6 y 7 | 3 de las 9 cifras no salen de K1 a K11, y la sección 9 pide que las 9 salgan por el compilador. Se eligió esta opción (pendiente 31 del portafolio) frente a una dimensión `cumple_sla` en K11, que dejaba dos cifras vecinas para la misma pregunta, y frente a dejar 3 cifras fuera del compilador. La sección 9 no cambia |
 | E3 | 2026-12-09 | Un porcentaje se compara con 2 decimales sobre su escala de 0 a 100, y una conversación de repreguntas vale una pregunta con todos sus turnos correctos | 7 | El compilador da el porcentaje como razón de 0 a 1: 2 decimales sobre la razón dejaban 1 punto de margen. La spec contaba 6 repreguntas sin decir cómo se califica una con varios turnos |
 | E4 | 2026-12-10 | `consultar_metrica` recibe `orden` y devuelve `filas_totales` y `truncado`; la respuesta final nombra por cita la columna del titular (`destacar`) y el código muestra numerador y denominador de toda razón, con la etiqueta que el catálogo declara para cada componente | 5 y 6 | Con 79 grupos y el tope de 50 filas, «el grupo con peor % en SLA» quedaba fuera de la respuesta; subir el tope no alcanza para 255 subcategorías. Una pregunta por una cantidad dentro de una razón («¿cuántos cumplieron el SLA?») tiene que mostrar el numerador, no el porcentaje. El SQL de las referencias no cambia: `orden` vale `natural` por defecto y el calificador no mira el orden |
+| E5 | 2026-12-24 | K8 cuenta los traspasos de los incidentes resueltos en el período, y no por la fecha del traspaso; sale el rol de fecha `evento`. Las páginas toman los nombres del reporte rediseñado y K4 pasa a «Resumen del servicio». Una respuesta con fechas fuera de marzo a mayo de 2016 lleva el aviso `fuera_del_reporte`, y `estado_del_dato` ya no enlaza a una página. Los avisos los escribe solo el código: el modelo ya no los recibe | Respuesta de ejemplo, 1, 3, 4 y 7 | P1 rediseñó su reporte (E9 de su spec): redefinió K8, renombró las páginas, muestra solo marzo a mayo y retiró de la vista 8 de las 9 cifras de control. Con el código del aviso a la vista, el modelo lo interpretaba mal en su texto («la métrica está fuera del reporte»). De marzo a mayo K8 pasa de 16,817 a 15,377, la cifra de P1. El período por defecto sigue siendo todo el dato (D4): cambiarlo separaría a K1, K3, K4, K7, K9 y K11 de las cifras de control |

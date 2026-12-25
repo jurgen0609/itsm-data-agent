@@ -48,7 +48,8 @@ servicio de TI con las mismas cifras que el reporte de Power BI de P1. Marca int
   cuando se pregunta por una cantidad dentro de una razón; el código de la cifra con
   estado_del_dato.
 - texto: una o dos oraciones breves que acompañan la cifra que el código muestra debajo.
-  No nombres id_consulta, citas ni consultas en texto.
+  No nombres id_consulta, citas ni consultas en texto. No digas que la cifra la muestra el reporte
+  ni comentes sus avisos: los escribe el código debajo de la cifra.
 
 # Tipos de respuesta
 - cifra: la pregunta se responde con el catálogo; consulta y cita.

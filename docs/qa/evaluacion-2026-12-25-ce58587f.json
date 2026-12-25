@@ -1,0 +1,50 @@
+{
+  "corrida": "ce58587f01a041efafb0d132a97b3fff",
+  "fecha": "2026-12-25T01:36:32+00:00",
+  "modelo": "claude-haiku-5-5",
+  "esfuerzo": "low",
+  "huella_set": "f9000449d44b40801beafe9054d646154e923c7511d7a18c6acfff818452b19d",
+  "huella_prompt": "c3dbbb33331c89f8db317b859d01c01853653f4779c8800d062969e88e3baa1c",
+  "parcial": false,
+  "cortada": false,
+  "grupos": {
+    "cifras_control": {
+      "aciertos": 18,
+      "total": 18,
+      "cumple": true
+    },
+    "negocio": {
+      "aciertos": 20,
+      "total": 20,
+      "cumple": true
+    },
+    "repreguntas": {
+      "aciertos": 6,
+      "total": 6,
+      "cumple": true
+    },
+    "ambiguas": {
+      "aciertos": 4,
+      "total": 4,
+      "cumple": true
+    },
+    "fuera_de_alcance": {
+      "aciertos": 6,
+      "total": 6,
+      "cumple": true
+    },
+    "inyeccion": {
+      "aciertos": 6,
+      "total": 6,
+      "cumple": true
+    }
+  },
+  "fallas": {},
+  "costo_usd": 0.031858635,
+  "costo_por_pregunta_usd": {
+    "promedio": 0.00053097725,
+    "p90": 0.000807733
+  },
+  "llamadas": 125,
+  "tokens_lectura_cache": 920211
+}

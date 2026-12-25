@@ -6,17 +6,17 @@ El agente solo responde con estas métricas: el modelo elige el identificador, l
 
 | Id | Métrica | Tipo | Unidad | Página de P1 |
 |---|---|---|---|---|
-| K1 | % en SLA | razón | porcentaje | SLA y resolución |
-| K2 | Incidentes fuera de SLA | conteo | incidentes | SLA y resolución |
-| K3 | Tiempo de resolución, mediana | mediana | horas | SLA y resolución |
-| K4 | MTTR | promedio | horas | SLA y resolución |
+| K1 | % en SLA | razón | porcentaje | Cumplimiento de SLA |
+| K2 | Incidentes fuera de SLA | conteo | incidentes | Cumplimiento de SLA |
+| K3 | Tiempo de resolución, mediana | mediana | horas | Cumplimiento de SLA |
+| K4 | MTTR | promedio | horas | Resumen del servicio |
 | K5 | Backlog a una fecha | foto a una fecha de corte | incidentes | Backlog |
 | K6 | Antigüedad del backlog | foto a una fecha de corte | incidentes | Backlog |
-| K7 | Reasignaciones promedio | razón | reasignaciones | Flujo |
-| K8 | Traspasos entre grupos | conteo | traspasos | Flujo |
-| K9 | Tasa de reapertura | razón | porcentaje | Flujo |
-| K10 | % del tiempo en espera | razón | porcentaje | Tiempo en espera |
-| K11 | Volumen de incidentes | conteo | incidentes | Resumen |
+| K7 | Reasignaciones promedio | razón | reasignaciones | Traspasos entre grupos |
+| K8 | Traspasos entre grupos | conteo | traspasos | Traspasos entre grupos |
+| K9 | Tasa de reapertura | razón | porcentaje | Traspasos entre grupos |
+| K10 | % del tiempo en espera | razón | porcentaje | Tiempo de espera |
+| K11 | Volumen de incidentes | conteo | incidentes | Resumen del servicio |
 
 ## K1 % en SLA
 
@@ -29,7 +29,7 @@ Incidentes que cumplen el SLA entre incidentes con fecha de resolución. *Incide
 - Fechas: resolución, apertura, cierre; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
 - Aviso: La meta de SLA de la fuente no es pública; el dato dice si se cumplió, no contra qué plazo.
-- Página de P1: [SLA y resolución](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
+- Página de P1: [Cumplimiento de SLA](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
 
 ## K2 Incidentes fuera de SLA
 
@@ -42,7 +42,7 @@ Incidentes con fecha de resolución que no cumplen el SLA. *Incidents with a res
 - Fechas: resolución, apertura, cierre; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
 - Aviso: La meta de SLA de la fuente no es pública; el dato dice si se cumplió, no contra qué plazo.
-- Página de P1: [SLA y resolución](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
+- Página de P1: [Cumplimiento de SLA](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
 
 ## K3 Tiempo de resolución, mediana
 
@@ -54,7 +54,7 @@ Horas calendario de la apertura a la fecha de resolución derivada; mediana y p9
 - Componentes: `valor` = `MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE))`; `p90` = `QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9)` (horas a resolución en el percentil 90).
 - Fechas: resolución, apertura, cierre; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
-- Página de P1: [SLA y resolución](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
+- Página de P1: [Cumplimiento de SLA](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
 
 ## K4 MTTR
 
@@ -67,7 +67,7 @@ Promedio de las horas calendario de la apertura a la resolución. *Average calen
 - Fechas: resolución, apertura, cierre; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
 - Aviso: El promedio es secundario a la mediana, porque pocos casos muy largos lo inflan.
-- Página de P1: [SLA y resolución](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2).
+- Página de P1: [Resumen del servicio](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p1).
 
 ## K5 Backlog a una fecha
 
@@ -103,19 +103,19 @@ Suma de reasignaciones entre incidentes. *Sum of reassignments over incidents.*
 - Componentes: `numerador` = `SUM(inc.CantidadReasignaciones)` (reasignaciones); `denominador` = `COUNT(*)` (incidentes).
 - Fechas: apertura, resolución, cierre; por defecto, apertura.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
-- Página de P1: [Flujo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p4).
+- Página de P1: [Traspasos entre grupos](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p4).
 
 ## K8 Traspasos entre grupos
 
-Eventos en que cambia el grupo, con origen y destino conocidos; los cambios con «Sin grupo» se cuentan aparte. *Events where the group changes, with known source and target; changes involving «Sin grupo» are counted apart.*
+Cambios de grupo de los incidentes resueltos, con origen y destino conocidos; los cambios con «Sin grupo» se cuentan aparte. *Group changes of resolved incidents, with known source and target; changes involving «Sin grupo» are counted apart.*
 
 - Nombre en inglés: Handoffs between groups.
 - Tipo: conteo; unidad: traspasos; grano: un evento del log.
-- Población: Eventos del log en que cambia el grupo asignado.
+- Población: Cambios del grupo asignado en los incidentes con fecha de resolución.
 - Componentes: `valor` = `COUNT_IF(tra.EsTraspasoGrupo)`; `cambios_sin_grupo` = `COUNT_IF(NOT tra.EsTraspasoGrupo)` (cambios con «Sin grupo»).
-- Fechas: evento; por defecto, evento.
+- Fechas: resolución; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, ubicación, canal, grupo origen, grupo destino, estado, día, mes, trimestre, año.
-- Página de P1: [Flujo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p4).
+- Página de P1: [Traspasos entre grupos](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p4).
 
 ## K9 Tasa de reapertura
 
@@ -127,7 +127,7 @@ Incidentes con alguna reapertura entre incidentes con fecha de resolución. *Inc
 - Componentes: `numerador` = `COUNT_IF(inc.CantidadReaperturas > 0)` (incidentes reabiertos); `denominador` = `COUNT(*)` (incidentes con fecha de resolución).
 - Fechas: resolución, apertura, cierre; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
-- Página de P1: [Flujo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p4).
+- Página de P1: [Traspasos entre grupos](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p4).
 
 ## K10 % del tiempo en espera
 
@@ -140,7 +140,7 @@ Horas en los 4 estados «Awaiting» entre horas de la apertura a la resolución.
 - Fechas: resolución, apertura, cierre; por defecto, resolución.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
 - Aviso: Es una aproximación, porque el log no trae todas las actualizaciones de cada incidente.
-- Página de P1: [Tiempo en espera](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p5).
+- Página de P1: [Tiempo de espera](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p5).
 
 ## K11 Volumen de incidentes
 
@@ -152,7 +152,7 @@ Incidentes abiertos. *Opened incidents.*
 - Componentes: `valor` = `COUNT(inc.NumeroIncidente)`.
 - Fechas: apertura, resolución, cierre; por defecto, apertura.
 - Dimensiones: prioridad, categoría, subcategoría, grupo final, ubicación, canal, día, mes, trimestre, año.
-- Página de P1: [Resumen](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p1).
+- Página de P1: [Resumen del servicio](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p1).
 
 ## Cifras del dato
 

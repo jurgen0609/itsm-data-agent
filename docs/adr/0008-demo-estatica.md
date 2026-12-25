@@ -45,5 +45,5 @@ escondidas. Las respuestas reales ya existen: la racha de T4 está grabada para 
   `.venv/Scripts/python -m herramientas.generar_vitrina` antes del pase; si no, el gate frena.
 - La capa `documentacion` necesita el producto gold para repetir la galería, igual que la regresión.
 - El video sale de una sesión real: se guarda lo que imprimió la CLI y cuánto tardó cada turno, y se dibuja como
-  una terminal, sin la ventana ni el escritorio de la máquina. No lo regenera el gate: se vuelve a grabar si la
+  una terminal, sin la ventana ni el escritorio de la máquina (`herramientas/grabar_demo.py`). No lo regenera el gate: se vuelve a grabar si la
   CLI cambia lo que muestra, y se revisa a mano en el checklist de publicación.

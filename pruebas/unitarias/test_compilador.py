@@ -53,7 +53,7 @@ def test_cada_metrica_abre_una_pagina_de_p1_con_page_name():
     [
         ("pagina: p2", "pagina: p9", "Página inválida"),
         ("advertencias: [meta_sla]", "advertencias: [otra]", "Advertencia inválida"),
-        ("roles_fecha: [evento]", "roles_fecha: [apertura]", "Rol de fecha inválido"),
+        ("roles_fecha: [resolucion]\n", "roles_fecha: [cierre]\n", "Rol de fecha inválido"),
         ("componente: denominador", "componente: otro", "Componente inválido"),
         ("metrica: K11", "metrica: K12", "Métrica inválida"),
         ("      p90: {es:", "      p99: {es:", "Etiquetas inválidas"),
@@ -88,7 +88,7 @@ def test_una_metrica_con_una_dimension_de_otro_hecho_invalida_el_catalogo(tmp_pa
         (Consulta("K1", filtros={"grupo": ("Group 999",)}), "Miembro inválido"),
         (Consulta("K1", filtros={"grupo": ()}), "no trae ningún miembro"),
         (Consulta("K1", filtros={"mes": ("2016-03",)}), "se filtra con el período"),
-        (Consulta("K1", rol_fecha="evento"), "Rol de fecha inválido"),
+        (Consulta("K8", rol_fecha="apertura"), "Rol de fecha inválido"),
         (Consulta("K1", fecha_corte=CORTE), "no admite fecha de corte"),
         (Consulta("K1", desde=CORTE, hasta=date(2016, 3, 1)), "Período inválido"),
         (Consulta("K5"), "exige una fecha de corte"),
@@ -124,7 +124,7 @@ def test_los_valores_viajan_como_parametros_y_no_en_el_texto():
 
 def test_sin_periodo_la_respuesta_avisa_la_concentracion():
     compilado = compilar(CATALOGO, MIEMBROS, Consulta("K1"))
-    assert compilado.advertencias == ("meta_sla", "concentracion")
+    assert compilado.advertencias == ("meta_sla", "concentracion", "fuera_del_reporte")
     assert compilado.desde is None
 
 
@@ -132,6 +132,33 @@ def test_una_serie_por_mes_sin_periodo_muestra_marzo_a_mayo_y_lo_avisa():
     compilado = compilar(CATALOGO, MIEMBROS, Consulta("K11", ("mes",)))
     assert (compilado.desde, compilado.hasta) == (date(2016, 3, 1), CORTE)
     assert compilado.advertencias == ("serie_representativa",)
+
+
+@pytest.mark.parametrize(
+    ("consulta", "avisa"),
+    [
+        (Consulta("K11", desde=date(2017, 1, 1), hasta=date(2017, 1, 31)), True),
+        (Consulta("K11", desde=date(2016, 4, 1)), True),
+        (Consulta("K11", hasta=CORTE), True),
+        (Consulta("K11", desde=date(2016, 2, 29), hasta=CORTE), True),
+        (Consulta("K11", desde=date(2016, 3, 1), hasta=CORTE), False),
+        (Consulta("K11", desde=date(2016, 4, 1), hasta=date(2016, 4, 30)), False),
+        (Consulta("K5", fecha_corte=CORTE), False),
+        (Consulta("K5", fecha_corte=date(2016, 6, 1)), True),
+    ],
+)
+def test_avisa_si_las_fechas_salen_de_las_que_muestra_el_reporte(consulta, avisa):
+    compilado = compilar(CATALOGO, MIEMBROS, consulta)
+    assert ("fuera_del_reporte" in compilado.advertencias) == avisa
+
+
+def test_los_traspasos_llegan_a_la_resolucion_por_el_incidente():
+    sin_periodo = compilar(CATALOGO, MIEMBROS, Consulta("K8"))
+    assert "INNER JOIN hecho_incidente AS inc" in sin_periodo.sql
+    assert "inc.FechaResolucion IS NOT NULL" in sin_periodo.sql
+    assert "dim_fecha" not in sin_periodo.sql
+    con_periodo = compilar(CATALOGO, MIEMBROS, Consulta("K8", desde=date(2016, 3, 1), hasta=CORTE))
+    assert "ON inc.IdFechaResolucion = fec.IdFecha" in con_periodo.sql
 
 
 def test_la_antiguedad_agrupa_por_tramo_aunque_no_se_pida():

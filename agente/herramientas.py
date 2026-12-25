@@ -350,7 +350,6 @@ class Herramientas:
             "desde": compilado.desde,
             "hasta": compilado.hasta,
             "fecha_corte": compilado.fecha_corte,
-            "advertencias": list(compilado.advertencias),
             "sql": compilado.sql,
         }
         return Ejecucion(a_json(contenido), consulta=hecha, sql=compilado.sql)

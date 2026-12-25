@@ -139,8 +139,8 @@ def test_cada_combinacion_corre_y_pasa_sqlfluff(conexion, miembros):
     assert not fallas
 
 
-# Contraste independiente: periodos.representativo de reporte/diseno/prototipo/datos.json de P1,
-# las cifras con que el reporte abre cada página (marzo a mayo de 2016).
+# Contraste independiente, de marzo a mayo de 2016: periodos.representativo de
+# reporte/diseno/prototipo/datos.json de P1 y, para K8, el README de P1, medido en su modelo.
 @pytest.mark.parametrize(
     ("identificador", "columnas"),
     [
@@ -149,7 +149,7 @@ def test_cada_combinacion_corre_y_pasa_sqlfluff(conexion, miembros):
         ("K3", {"valor": 6.70835, "p90": 287.90333}),
         ("K4", {"valor": 92.69985318}),
         ("K7", {"numerador": 23029, "denominador": 24437}),
-        ("K8", {"valor": 16817}),
+        ("K8", {"valor": 15377}),
         ("K9", {"numerador": 234, "denominador": 23350}),
         ("K10", {"valor": 0.35679446}),
         ("K11", {"valor": 24437}),
@@ -172,7 +172,7 @@ def test_el_backlog_y_su_antiguedad_cuadran_con_el_reporte_de_p1(conexion, miemb
     ]
 
 
-def test_los_traspasos_cuadran_con_la_matriz_del_reporte_de_p1(conexion, miembros):
+def test_los_traspasos_por_destino_salen_de_lo_resuelto_en_el_periodo(conexion, miembros):
     consulta = Consulta(
         "K8",
         ("grupo_destino",),
@@ -184,13 +184,21 @@ def test_los_traspasos_cuadran_con_la_matriz_del_reporte_de_p1(conexion, miembro
         fila["grupo_destino"]: fila["valor"] for fila in consultar(conexion, miembros, consulta)
     }
     assert (por_destino["Group 24"], por_destino["Group 25"], por_destino["Group 28"]) == (
-        179,
-        233,
-        148,
+        175,
+        227,
+        138,
     )
+
+
+def test_los_traspasos_entre_los_grupos_20_y_70_cuadran_con_el_reporte_de_p1(conexion, miembros):
+    par = ("Group 20", "Group 70")
+    consulta = Consulta(
+        "K8", filtros={"grupo_origen": par, "grupo_destino": par}, desde=MARZO, hasta=MAYO
+    )
+    assert consultar(conexion, miembros, consulta)[0]["valor"] == 1539
 
 
 def test_los_traspasos_cuentan_aparte_los_cambios_sin_grupo(conexion, miembros):
     assert consultar(conexion, miembros, Consulta("K8")) == [
-        {"valor": 17911, "cambios_sin_grupo": 5407}
+        {"valor": 17910, "cambios_sin_grupo": 5407}
     ]

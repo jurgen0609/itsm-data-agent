@@ -9,14 +9,17 @@ SELECT
     , COUNT_IF(tra.EsTraspasoGrupo) AS valor
     , COUNT_IF(NOT tra.EsTraspasoGrupo) AS cambios_sin_grupo
 FROM hecho_transicion AS tra
+INNER JOIN hecho_incidente AS inc
+    ON tra.NumeroIncidente = inc.NumeroIncidente
 INNER JOIN dim_grupo AS gde
     ON tra.IdGrupo = gde.IdGrupo
 INNER JOIN dim_grupo AS gor
     ON tra.IdGrupoAnterior = gor.IdGrupo
 INNER JOIN dim_fecha AS fec
-    ON tra.IdFechaEvento = fec.IdFecha
+    ON inc.IdFechaResolucion = fec.IdFecha
 WHERE
     tra.IdGrupo <> tra.IdGrupoAnterior
+    AND inc.FechaResolucion IS NOT NULL
     AND fec.Fecha BETWEEN $1 AND $2
 GROUP BY ALL
 ORDER BY

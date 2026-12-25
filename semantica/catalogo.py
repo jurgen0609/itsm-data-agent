@@ -39,7 +39,7 @@ class Catalogo:
         advertencias: texto de cada advertencia por idioma.
         metricas: definición de cada métrica por su identificador.
         cifras: las cifras del dato, en el orden en que se calculan.
-        roles_fecha: hecho y clave de cada rol de fecha.
+        roles_fecha: clave de cada rol de fecha en cada hecho.
         dimensiones: definición de cada dimensión por su nombre.
     """
 
@@ -115,8 +115,8 @@ def _validar_roles(metrica: dict[str, Any], catalogo: Catalogo) -> None:
     for rol in metrica["roles_fecha"]:
         _exigir(rol in catalogo.roles_fecha, f"Rol de fecha inválido en {donde}: {rol}")
         _exigir(
-            catalogo.roles_fecha[rol]["hecho"] == metrica["hecho"],
-            f"Rol de fecha inválido en {donde}: {rol} es de otro hecho",
+            metrica["hecho"] in catalogo.roles_fecha[rol]["claves"],
+            f"Rol de fecha inválido en {donde}: {rol} no llega al hecho {metrica['hecho']}",
         )
     por_defecto = metrica["fecha_por_defecto"]
     _exigir(
