@@ -5,13 +5,12 @@
 # Los miembros válidos salen de las tablas del producto, incluidos los de «Sin dato».
 
 roles_fecha:
-  apertura: {hecho: incidente, clave: inc.IdFechaApertura}
-  resolucion: {hecho: incidente, clave: inc.IdFechaResolucion}
-  cierre: {hecho: incidente, clave: inc.IdFechaCierre}
-  evento: {hecho: transicion, clave: tra.IdFechaEvento}
+  # Una clave «inc.» en el hecho transicion llega por el incidente del evento, como en P1.
+  apertura: {claves: {incidente: inc.IdFechaApertura}}
+  resolucion: {claves: {incidente: inc.IdFechaResolucion, transicion: inc.IdFechaResolucion}}
+  cierre: {claves: {incidente: inc.IdFechaCierre}}
 
 dimensiones:
-  # Una clave «inc.» en el hecho transicion llega por el incidente del evento, como en P1.
   prioridad:
     tipo: tabla
     nombre: {es: prioridad, en: priority}

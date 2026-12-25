@@ -13,12 +13,12 @@ periodo_representativo: {desde: 2016-03-01, hasta: 2016-05-31}
 reporte:
   url: https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9
   paginas:
-    p1: Resumen
-    p2: SLA y resolución
+    p1: Resumen del servicio
+    p2: Cumplimiento de SLA
     p3: Backlog
-    p4: Flujo
-    p5: Tiempo en espera
-    p6: Calidad de datos
+    p4: Traspasos entre grupos
+    p5: Tiempo de espera
+    p6: Confianza de la información
 
 hechos:
   incidente:
@@ -53,10 +53,11 @@ poblaciones:
         >= CAST({corte} AS DATE) + 1
   cambios_de_grupo:
     texto:
-      es: Eventos del log en que cambia el grupo asignado.
-      en: Log events where the assigned group changes.
+      es: Cambios del grupo asignado en los incidentes con fecha de resolución.
+      en: Changes of the assigned group in incidents with a resolution date.
     condiciones:
       - tra.IdGrupo <> tra.IdGrupoAnterior
+      - inc.FechaResolucion IS NOT NULL
 
 advertencias:
   meta_sla:
@@ -74,6 +75,10 @@ advertencias:
   serie_representativa:
     es: La serie muestra marzo a mayo de 2016; el resto del dato existe y se puede pedir con un período.
     en: The series shows March to May 2016; the rest of the data exists and can be requested with a period.
+  # La pone el compilador cuando el período o la fecha de corte salen de periodo_representativo.
+  fuera_del_reporte:
+    es: El reporte solo muestra marzo a mayo de 2016; esta cifra incluye otras fechas.
+    en: The report only shows March to May 2016; this figure includes other dates.
 
 metricas:
   - id: K1
@@ -151,7 +156,7 @@ metricas:
     roles_fecha: [resolucion, apertura, cierre]
     dimensiones: *dimensiones_incidente
     advertencias: [secundaria_a_mediana]
-    pagina: p2
+    pagina: p1
 
   - id: K5
     nombre: {es: Backlog a una fecha, en: Backlog at a date}
@@ -212,8 +217,8 @@ metricas:
   - id: K8
     nombre: {es: Traspasos entre grupos, en: Handoffs between groups}
     definicion:
-      es: Eventos en que cambia el grupo, con origen y destino conocidos; los cambios con «Sin grupo» se cuentan aparte.
-      en: Events where the group changes, with known source and target; changes involving «Sin grupo» are counted apart.
+      es: Cambios de grupo de los incidentes resueltos, con origen y destino conocidos; los cambios con «Sin grupo» se cuentan aparte.
+      en: Group changes of resolved incidents, with known source and target; changes involving «Sin grupo» are counted apart.
     tipo: conteo
     unidad: traspasos
     hecho: transicion
@@ -223,8 +228,9 @@ metricas:
       cambios_sin_grupo: COUNT_IF(NOT tra.EsTraspasoGrupo)
     etiquetas:
       cambios_sin_grupo: {es: cambios con «Sin grupo», en: changes involving «Sin grupo»}
-    fecha_por_defecto: evento
-    roles_fecha: [evento]
+    # Por la resolución del incidente, como el reporte (E9 de P1), y no por la fecha del traspaso.
+    fecha_por_defecto: resolucion
+    roles_fecha: [resolucion]
     dimensiones:
       [prioridad, categoria, subcategoria, ubicacion, canal, grupo_origen, grupo_destino, estado,
        dia, mes, trimestre, anio]

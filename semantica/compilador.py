@@ -85,7 +85,7 @@ class SqlCompilado:
         hasta: último día aplicado.
         fecha_corte: día de la foto.
         advertencias: identificadores de las advertencias que van en la respuesta.
-        pagina: página del reporte de P1 donde se comprueba.
+        pagina: página del reporte de P1 donde se comprueba, o None si el reporte no la muestra.
     """
 
     sql: str
@@ -97,7 +97,7 @@ class SqlCompilado:
     hasta: date | None
     fecha_corte: date | None
     advertencias: tuple[str, ...]
-    pagina: str
+    pagina: str | None
 
 
 @dataclass(frozen=True)
@@ -190,12 +190,27 @@ def _resolver_fechas(catalogo: Catalogo, metrica: dict[str, Any], consulta: Cons
     return _Fechas(rol, desde, hasta, por_defecto)
 
 
-def _advertencias(metrica: dict[str, Any], consulta: Consulta, fechas: _Fechas) -> tuple[str, ...]:
+def _dentro_del_reporte(catalogo: Catalogo, consulta: Consulta, fechas: _Fechas) -> bool:
+    if consulta.fecha_corte is not None:
+        desde = hasta = consulta.fecha_corte
+    else:
+        desde, hasta = fechas.desde, fechas.hasta
+    if desde is None or hasta is None:
+        return False
+    periodo = catalogo.periodo_representativo
+    return periodo["desde"] <= desde and hasta <= periodo["hasta"]
+
+
+def _advertencias(
+    catalogo: Catalogo, metrica: dict[str, Any], consulta: Consulta, fechas: _Fechas
+) -> tuple[str, ...]:
     advertencias = list(metrica["advertencias"])
     if fechas.por_defecto:
         advertencias.append("serie_representativa")
     elif consulta.fecha_corte is None and fechas.desde is None and fechas.hasta is None:
         advertencias.append("concentracion")
+    if not _dentro_del_reporte(catalogo, consulta, fechas):
+        advertencias.append("fuera_del_reporte")
     return tuple(advertencias)
 
 
@@ -243,8 +258,15 @@ def _uniones(
         for d in usadas
         if d["tipo"] == "tabla"
     }
+    por_tiempo = any(d["tipo"] == "tiempo" for d in usadas)
+    pide_fecha = bool(por_tiempo or fechas.desde or fechas.hasta)
+    clave_fecha = (
+        catalogo.roles_fecha[fechas.rol]["claves"][metrica["hecho"]] if pide_fecha else ""
+    )
     uniones = [f"FROM {hecho['tabla']} AS {hecho['alias']}"]
-    pide_incidente = any(clave.startswith("inc.") for *_, clave in claves)
+    poblacion = catalogo.poblaciones[metrica["poblacion"]]["condiciones"]
+    fragmentos = (*(clave for *_, clave in claves), clave_fecha, *poblacion)
+    pide_incidente = any("inc." in fragmento for fragmento in fragmentos)
     if metrica["hecho"] == "transicion" and pide_incidente:
         incidente = catalogo.hechos["incidente"]["tabla"]
         uniones.append(
@@ -254,9 +276,7 @@ def _uniones(
         f"INNER JOIN {tabla} AS {alias}\n{SANGRIA}ON {clave} = {alias}.{columna}"
         for tabla, alias, columna, clave in sorted(claves, key=lambda union: union[1])
     ]
-    por_tiempo = any(d["tipo"] == "tiempo" for d in usadas)
-    if por_tiempo or fechas.desde or fechas.hasta:
-        clave_fecha = catalogo.roles_fecha[fechas.rol]["clave"]
+    if pide_fecha:
         uniones.append(f"INNER JOIN dim_fecha AS fec\n{SANGRIA}ON {clave_fecha} = fec.IdFecha")
     return uniones
 
@@ -372,7 +392,7 @@ def compilar(
         desde=fechas.desde,
         hasta=fechas.hasta,
         fecha_corte=consulta.fecha_corte,
-        advertencias=_advertencias(metrica, consulta, fechas),
+        advertencias=_advertencias(catalogo, metrica, consulta, fechas),
         pagina=metrica["pagina"],
     )
 
@@ -442,7 +462,7 @@ def compilar_cifras(catalogo: Catalogo) -> SqlCompilado:
         catalogo: catálogo validado.
 
     Returns:
-        El SQL, sin parámetros, que devuelve una fila.
+        El SQL, sin parámetros, que devuelve una fila, y sin página: el reporte no las muestra.
     """
     definiciones, columnas, nombres = [], [], []
     for cifra in catalogo.cifras:
@@ -457,4 +477,4 @@ def compilar_cifras(catalogo: Catalogo) -> SqlCompilado:
     uniones = [f"FROM {nombres[0]}", *(f"CROSS JOIN {nombre}" for nombre in nombres[1:])]
     con = "WITH " + "\n\n, ".join(definiciones)
     sql = "\n".join([con, "", _bloque_select(columnas), *uniones]) + ";"
-    return SqlCompilado(sql, (), (), (), None, None, None, None, (), "p6")
+    return SqlCompilado(sql, (), (), (), None, None, None, None, (), None)
