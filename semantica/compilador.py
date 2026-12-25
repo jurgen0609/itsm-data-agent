@@ -85,7 +85,7 @@ class SqlCompilado:
         hasta: último día aplicado.
         fecha_corte: día de la foto.
         advertencias: identificadores de las advertencias que van en la respuesta.
-        pagina: página del reporte de P1 donde se comprueba, o None si el reporte no la muestra.
+        pagina: página del reporte de P1 donde se comprueba, o None si ninguna la muestra.
     """
 
     sql: str
@@ -462,7 +462,8 @@ def compilar_cifras(catalogo: Catalogo) -> SqlCompilado:
         catalogo: catálogo validado.
 
     Returns:
-        El SQL, sin parámetros, que devuelve una fila, y sin página: el reporte no las muestra.
+        El SQL, sin parámetros, que devuelve una fila. Va sin página: el reporte no muestra el
+        conjunto.
     """
     definiciones, columnas, nombres = [], [], []
     for cifra in catalogo.cifras:

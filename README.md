@@ -3,7 +3,8 @@
 **Pregunta a tus datos: un agente de IA que responde preguntas sobre la mesa de servicio de TI con la misma
 cifra que el reporte de [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e), o no responde.**
 El modelo elige la métrica y los filtros de un catálogo cerrado. El código escribe el SQL, pone cada número en la
-respuesta y deja el enlace a la página del reporte donde comprobarlo.
+respuesta y deja el enlace a la página del reporte donde comprobarlo. El reporte muestra marzo a mayo de 2016: si la
+respuesta usa otras fechas, aplica la misma definición y lo avisa.
 
 **[Ver el caso en el sitio](https://jurgenmaldonado.com/proyectos/itsm-data-agent/)**: el problema, las
 decisiones y los resultados en una página.
@@ -13,7 +14,8 @@ decisiones y los resultados en una página.
 > Haiku 5.5 picks one of 11 metrics, filters and grouping from a closed semantic catalog through 4 strict tools; the
 > code compiles the SQL on DuckDB over the versioned `gold-v1` data product, writes every figure into the answer
 > and a number guard rejects any figure the model did not take from a query. Each answer carries the definition,
-> the population, the filters, the SQL and a link to the report page. A golden set of 60 questions (control
+> the population, the filters, the SQL and a link to the report page, with a notice when its dates fall outside the
+> March to May 2016 period that the report shows. A golden set of 60 questions (control
 > figures, business questions, follow-ups, ambiguous, out of scope and prompt injection) is graded by code, with a
 > threshold signed before the agent was written and met in 3 runs in a row. Every call is audited with tokens,
 > cache, cost and latency. CI replays the recorded API responses without calling the API, under a GO or NO-GO
@@ -42,12 +44,12 @@ mismas definiciones del reporte, y si la pregunta no cabe en ellas, el agente lo
 
 | Pregunta de negocio | Métricas | Página del reporte |
 |---|---|---|
-| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1 % en SLA, K2 fuera de SLA | SLA y resolución |
-| ¿Cuánto tarda la resolución? | K3 mediana y p90, K4 MTTR | SLA y resolución |
+| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1 % en SLA, K2 fuera de SLA | Cumplimiento de SLA |
+| ¿Cuánto tarda la resolución? | K3 mediana y p90, K4 MTTR | Cumplimiento de SLA (K3), Resumen del servicio (K4) |
 | ¿Cuánto backlog había a una fecha y qué antigüedad tenía? | K5, K6 | Backlog |
-| ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7 reasignaciones, K8 traspasos, K9 reapertura | Flujo |
-| ¿Cuánto de la vida de un ticket es espera? | K10 | Tiempo en espera |
-| ¿Cuántos incidentes entraron? | K11 | Resumen |
+| ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7 reasignaciones, K8 traspasos, K9 reapertura | Traspasos entre grupos |
+| ¿Cuánto de la vida de un ticket es espera? | K10 | Tiempo de espera |
+| ¿Cuántos incidentes entraron? | K11 | Resumen del servicio |
 
 Por prioridad, categoría, grupo, canal, ubicación o período, con repreguntas dentro de la misma conversación. Lo
 que el dato no tiene (costos, satisfacción, técnicos, pronósticos) se rechaza con una explicación, y las
@@ -89,7 +91,7 @@ Supuesto: Se tomó «cuánto tardamos en resolver» como la mediana de horas cal
 | La métrica, su definición y la población | el catálogo, con las definiciones de la spec de P1 |
 | Filtros, período y avisos | el modelo los elige entre valores cerrados; el código los valida y los escribe |
 | El SQL | el compilador, sobre DuckDB en solo lectura |
-| El enlace | el catálogo: la página del reporte de P1 donde está la misma cifra |
+| El enlace | el catálogo: la página del reporte de P1 donde está la métrica, con la misma cifra de marzo a mayo de 2016 |
 
 ## Cómo está construido
 
