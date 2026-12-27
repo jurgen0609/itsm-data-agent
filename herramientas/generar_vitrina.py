@@ -50,7 +50,7 @@ AVISO_GENERADO = (
 BLOQUE_CIFRAS = "cifras"
 BLOQUE_CIFRAS_INGLES = "cifras-en"
 BLOQUE_EJEMPLO = "ejemplo"
-PREGUNTA_EJEMPLO = "C11"
+PREGUNTA_EJEMPLO = "N01"
 # Un monto en USD o un «N de M preguntas» del README sale siempre de la última corrida.
 PATRON_CIFRA_SUELTA = re.compile(
     r"\d[\d,.]*\s*USD|\b\d+ (?:de|of) \d+ (?:preguntas|questions)\b", re.IGNORECASE

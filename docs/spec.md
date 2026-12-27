@@ -11,33 +11,39 @@ P3 responde con la misma cifra que el reporte de P1, o no responde. El reporte m
 Cada línea dice quién la puso: el modelo o el código.
 
 ```text
-> ¿Cuál es la mediana de horas a resolución?
+> ¿Qué porcentaje de incidentes cumplió el SLA entre marzo y mayo de 2016?
 
-16.08 horas
-K3 Tiempo de resolución, mediana. Horas calendario de la apertura a la fecha de resolución derivada.
-Población: 24,905 incidentes con fecha de resolución; quedan fuera 13 sin resolución.
-Filtros: ninguno. Período: todo el dato, hasta el 18 de febrero de 2017.
-Aviso: el 98.1 % de los incidentes se abre entre marzo y mayo de 2016.
-Aviso: el reporte solo muestra marzo a mayo de 2016; esta cifra incluye otras fechas.
+66.22 %
+15,462 incidentes en SLA de 23,350 incidentes con fecha de resolución (66.22 %)
+K1 % en SLA. Incidentes que cumplen el SLA entre incidentes con fecha de resolución.
+Población: Incidentes con fecha de resolución; quedan fuera los que no la tienen.
+Filtros: ninguno. Período: del 1 de marzo de 2016 al 31 de mayo de 2016, por fecha de resolución.
+Aviso: La meta de SLA de la fuente no es pública; el dato dice si se cumplió, no contra qué plazo.
 SELECT
-    MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor
-    , QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9) AS p90
+    COUNT_IF(inc.CumpleSla) / NULLIF(COUNT(*), 0) AS valor
+    , COUNT_IF(inc.CumpleSla) AS numerador
+    , COUNT(*) AS denominador
 FROM hecho_incidente AS inc
-WHERE inc.FechaResolucion IS NOT NULL;
+INNER JOIN dim_fecha AS fec
+    ON inc.IdFechaResolucion = fec.IdFecha
+WHERE
+    inc.FechaResolucion IS NOT NULL
+    AND fec.Fecha BETWEEN $1 AND $2;
+Parámetros: $1 = 2016-03-01, $2 = 2016-05-31
 Compruébalo en el reporte: página «Cumplimiento de SLA».
 ```
 
 | Línea | Quién la pone |
 |---|---|
-| La cifra, 16.08 horas | código: sale de la consulta, nunca del texto del modelo |
+| La cifra, 66.22 %, y sus dos conteos | código: salen de la consulta, nunca del texto del modelo |
 | La métrica y su definición | el modelo elige entre las 11 métricas del catálogo |
 | La población | catálogo: la misma regla que la spec de P1 |
 | Filtros y período | el modelo elige y el código valida |
-| El aviso del 98.1 % | catálogo: advertencia de D4 de P1 |
+| El aviso de la meta de SLA | catálogo: advertencia de la métrica |
 | El SQL | compilador, sobre DuckDB en solo lectura |
 | El enlace a la página | catálogo: enlace a la página de P1 |
 
-La respuesta de ejemplo usa una de las 9 cifras de control de P1, así que su valor ya está acordado.
+La respuesta de ejemplo es el cumplimiento de SLA de marzo a mayo de 2016, la misma cifra que muestra el reporte de P1.
 El SQL es el que emite el compilador. Tokens, caché, costo y latencia de esta
 pregunta quedan en `ctrl.llamada`.
 
