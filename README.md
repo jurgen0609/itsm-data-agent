@@ -9,17 +9,9 @@ respuesta usa otras fechas, aplica la misma definición y lo avisa.
 **[Ver el caso en el sitio](https://jurgenmaldonado.com/proyectos/itsm-data-agent/)**: el problema, las
 decisiones y los resultados en una página.
 
-> **English summary:** an AI agent that answers IT service desk questions in Spanish or English with the same
-> figures as the Power BI report of [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e). Claude
-> Haiku 5.5 picks one of 11 metrics, filters and grouping from a closed semantic catalog through 4 strict tools; the
-> code compiles the SQL on DuckDB over the versioned `gold-v1` data product, writes every figure into the answer
-> and a number guard rejects any figure the model did not take from a query. Each answer carries the definition,
-> the population, the filters, the SQL and a link to the report page, with a notice when its dates fall outside the
-> March to May 2016 period that the report shows. A golden set of 60 questions (control
-> figures, business questions, follow-ups, ambiguous, out of scope and prompt injection) is graded by code, with a
-> threshold set before the agent was written and met in 3 runs in a row. Every call is audited with tokens,
-> cache, cost and latency. CI replays the recorded API responses without calling the API, behind a layered
-> quality gate, and 8 ADRs record the decisions. The documentation is in Spanish. [Case study in
+> **English summary:** an AI agent that answers IT service desk questions in Spanish or English with the same figures as the Power
+> BI report of [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e), or says it cannot. Claude picks a metric from a
+> closed catalog; the code writes the SQL and every figure. [Case study in
 > English](https://jurgenmaldonado.com/en/projects/itsm-data-agent/).
 >
 > <!-- vitrina:cifras-en -->
@@ -109,21 +101,14 @@ flowchart LR
     bucle --> ctrl["ctrl.duckdb<br/>tokens, costo, latencia"]
 ```
 
-- **El dato llega como producto versionado.** P1 publica su capa gold como release `gold-v1`: un Parquet por tabla y
-  un manifiesto con sha256 y las 9 cifras de control. El agente lo descarga, verifica cada huella y, antes de
-  responder, recalcula las 9 cifras en DuckDB y las compara con el manifiesto. Si no cuadran, no arranca
-  ([ADR 0004](docs/adr/0004-duckdb-sobre-el-producto-gold.md)).
-- **Capa semántica cerrada, sin SQL libre.** 11 métricas con su grano, población, dimensiones permitidas y página
-  del reporte, escritas una vez en YAML y probadas contra un SQL de referencia escrito a mano. El modelo solo elige
-  identificadores; un miembro que no existe falla antes del SQL
-  ([ADR 0003](docs/adr/0003-capa-semantica-cerrada.md)).
-- **El código pone cada cifra.** La respuesta final es estructurada: el modelo cita las consultas y el código arma
-  el texto con sus filas. Una guardia busca números en el texto del modelo que no salgan de lo citado y le pide
-  corregir ([ADR 0005](docs/adr/0005-respuesta-estructurada-y-guardia.md)).
-- **Un bucle propio sobre la Messages API**, sin marcos intermedios: 4 herramientas con `strict`, caché del prompt,
-  topes de llamadas, tokens y costo por pregunta y por corrida, y cada llamada auditada en `ctrl`
-  ([ADR 0001](docs/adr/0001-bucle-propio-sobre-messages-api.md)). Modelo y esfuerzo viven en la configuración:
-  cambiarlos obliga a correr el set otra vez ([ADR 0002](docs/adr/0002-modelo-y-esfuerzo-en-configuracion.md)).
+- **Capa semántica cerrada, sin SQL libre.** El modelo elige entre 11 métricas definidas en YAML; una que no existe falla antes del
+  SQL ([ADR 0003](docs/adr/0003-capa-semantica-cerrada.md)).
+- **El código pone cada cifra.** Una guardia rechaza cualquier número del texto que no salga de una consulta citada
+  ([ADR 0005](docs/adr/0005-respuesta-estructurada-y-guardia.md)).
+- **El dato se comprueba antes de responder.** El agente verifica la huella de cada archivo y recalcula las 9 cifras de control; si no
+  cuadran, no arranca ([ADR 0004](docs/adr/0004-duckdb-sobre-el-producto-gold.md)).
+- **Un bucle propio sobre la Messages API**, con topes de llamadas, tokens y costo, y cada llamada auditada
+  ([ADR 0001](docs/adr/0001-bucle-propio-sobre-messages-api.md)).
 
 Detalle de componentes, flujo y camino de crecimiento: [arquitectura](docs/arquitectura.md). También la
 [spec](docs/spec.md).
@@ -151,21 +136,12 @@ Todas las corridas, con su resultado por grupo, costo y latencia, están en [doc
 
 ## Ingeniería
 
-- **CI en GitHub Actions con un quality gate** que frena el pase si falla una capa: estilo (ruff, sqlfluff con dialecto
-  DuckDB), pruebas unitarias, cifras de control, capa semántica, regresión grabada, secretos (gitleaks),
-  evaluación y documentación. Cada pull request corre las 4 capas rápidas; la suite completa corre antes del pase
-  a producción.
-- **Regresión sin API.** Las respuestas reales de las 3 corridas de la racha están grabadas; el CI las repite con
-  el bucle, las herramientas, la guardia y el calificador reales sobre el gold real, y exige las mismas consultas,
-  el mismo SQL y la misma respuesta. Una grabación de otro modelo o de otro prompt frena con el comando a correr
+- **Regresión sin API.** El CI repite las respuestas reales grabadas y exige las mismas consultas, el mismo SQL y la misma respuesta
   ([ADR 0007](docs/adr/0007-regresion-grabada-y-evaluacion-manual.md)).
 - **La evaluación en vivo se lanza a mano** y es el único flujo con el secreto de la API, con un tope de preguntas.
-- **La documentación se prueba.** Las cifras de esta página, la [galería](docs/galeria.md) y el
-  [diccionario](docs/metricas.md) se generan desde los informes, las grabaciones y el catálogo versionados; el gate
-  los regenera y, si algo difiere, frena.
-- **8 ADR (registros de decisiones de arquitectura)**, con contexto, decisión, alternativas descartadas y
-  consecuencias: [docs/adr](docs/adr/README.md). La demo es estática a propósito
-  ([ADR 0008](docs/adr/0008-demo-estatica.md)).
+- **La documentación se prueba.** Las cifras de esta página se generan desde los informes; si algo difiere, el CI falla.
+
+Las demás decisiones están en el [registro de ADR](docs/adr/README.md).
 
 ## Puesta en marcha
 
