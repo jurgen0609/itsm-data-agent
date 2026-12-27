@@ -1,7 +1,7 @@
 # El proyecto no se instala como paquete: sus dependencias van en grupos (PEP 735) y se instalan
 # con `python -m pip install --group desarrollo` (pip 25.1 o posterior). Las versiones fijadas
 # tienen al menos dos semanas publicadas en PyPI.
-# Cada dependencia de ejecución entra en el tramo del plan que la usa (docs/plan.md, sección 3).
+# Cada dependencia de ejecución entra cuando un módulo la usa.
 # La configuración de ruff vive en ruff.toml y la de sqlfluff en .sqlfluff.
 
 [project]

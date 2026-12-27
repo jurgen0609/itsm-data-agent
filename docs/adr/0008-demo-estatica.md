@@ -2,14 +2,13 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-10
-- Tramo: T6 del [plan](../plan.md)
 
 ## Contexto
 
 El repo pasa a público y quien lo visita tiene que ver al agente responder sin instalar nada. Cada pregunta en
 vivo gasta la clave del portafolio, que tiene un tope de gasto mensual
 ([spec](../spec.md), sección 8), y una caja de texto abierta recibe cualquier cosa, incluidas instrucciones
-escondidas. Las respuestas reales ya existen: la racha de T4 está grabada para la regresión
+escondidas. Las respuestas reales ya existen: una racha completa está grabada para la regresión
 ([ADR 0007](0007-regresion-grabada-y-evaluacion-manual.md)), y la última corrida completa está en `docs/qa/`.
 
 ## Decisión
@@ -22,7 +21,7 @@ escondidas. Las respuestas reales ya existen: la racha de T4 está grabada para 
   consola, con su SQL y su enlace.
 - El mismo generador escribe los bloques de cifras del README desde la última corrida completa vigente, la que
   elige la capa `evaluacion`, y el diccionario de métricas desde el catálogo.
-- La capa `documentacion` del gate corre el generador en modo `--revisar` y da NO-GO si el README, la galería o el
+- La capa `documentacion` del gate corre el generador en modo `--revisar` y frena si el README, la galería o el
   diccionario difieren de lo que sale de lo versionado, o si el README tiene un monto en USD o un «N de 60
   preguntas» fuera de un bloque generado.
 

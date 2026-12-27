@@ -2,7 +2,6 @@
 
 - Estado: propuesta | aceptada | reemplazada por [NNNN](NNNN-nombre.md)
 - Fecha: AAAA-MM-DD
-- Tramo: TN del [plan](../plan.md)
 
 ## Contexto
 

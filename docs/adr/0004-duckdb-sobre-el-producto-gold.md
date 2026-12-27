@@ -2,7 +2,6 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-07
-- Tramo: T1 del [plan](../plan.md)
 
 ## Contexto
 

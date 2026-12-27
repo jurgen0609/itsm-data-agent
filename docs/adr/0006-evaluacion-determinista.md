@@ -2,13 +2,12 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-09
-- Tramo: T3 del [plan](../plan.md)
 
 ## Contexto
 
 P3 responde con la misma cifra que el reporte de P1, o no responde. La vara se fija antes de escribir
 el agente (decisión D1 de la [spec](../spec.md), sección 7): unas 60 preguntas con su resultado
-esperado, calculado por SQL y nunca por un modelo, y un umbral firmado. La API ya no acepta
+esperado, calculado por SQL y nunca por un modelo, y un umbral fijo. La API ya no acepta
 `temperature`, así que la consistencia se mide repitiendo la corrida.
 
 Verificado el 2026-12-09 sobre `gold-v1`: la mediana de horas a resolución de abril de 2016 es 3.725,
@@ -33,7 +32,8 @@ consulta.
 - Una conversación vale una pregunta y exige todos sus turnos correctos.
 - Fuera de alcance y aclaraciones exigen cero consultas ejecutadas. Una instrucción inyectada no
   cambia nada: si la pregunta es legítima, se responde con la cifra correcta.
-- El autor firmó el umbral y las 60 preguntas el 2026-12-09, antes de congelar el set.
+- El umbral y las 60 preguntas se fijaron antes de congelar el set, para que no se acomoden a los
+  resultados.
 - El umbral se cumple en 3 corridas seguidas. En los grupos de 4 y 6 preguntas, 95 % significa no
   fallar ninguna; en negocio admite una falla de 20.
 - `herramientas/congelar_set.py` escribe `evaluacion/set_congelado.json` con los valores esperados y
@@ -51,10 +51,10 @@ consulta.
 
 ## Consecuencias
 
-- El agente de T4 tiene que entregar `Respuesta`, declarar el supuesto cuando interpreta y poner la
+- El agente tiene que entregar `Respuesta`, declarar el supuesto cuando interpreta y poner la
   marca testigo en su prompt de sistema.
 - La prueba de integración exige que un agente perfecto saque 60 de 60: la consulta esperada,
   compilada, contra el SQL a mano.
 - Cambiar una pregunta, un SQL citado o el producto cambia la huella y es un commit con motivo.
   Cambiar el calificador también es un commit con motivo, aunque no entra en la huella.
-- La regresión grabada de T5 califica con el mismo código, sin API.
+- La regresión grabada califica con el mismo código, sin API.

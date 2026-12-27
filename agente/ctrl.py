@@ -104,7 +104,7 @@ class Llamada:
         costo_usd: costo calculado con el precio fechado.
         latencia_ms: tiempo de la llamada.
         herramientas: nombres de las herramientas que pidió el modelo.
-        respuesta: la respuesta completa en JSON, para la regresión grabada de T5.
+        respuesta: la respuesta completa en JSON, para la regresión grabada.
     """
 
     id_peticion: str | None

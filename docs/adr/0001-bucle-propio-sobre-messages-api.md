@@ -2,7 +2,6 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-10
-- Tramo: T4 del [plan](../plan.md)
 
 ## Contexto
 
@@ -17,7 +16,7 @@ sin beta y conserva los bloques de pensamiento entre turnos, así que editar un 
 invalida.
 
 Con 79 grupos, «el grupo con peor % en SLA» quedaba fuera de las 50 filas ordenadas de mayor a
-menor; de ahí la enmienda E4.
+menor; de ahí E4 de la spec.
 
 ## Decisión
 

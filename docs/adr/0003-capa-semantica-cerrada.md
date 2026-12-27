@@ -2,7 +2,6 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-09
-- Tramo: T2 del [plan](../plan.md)
 
 ## Contexto
 
@@ -13,7 +12,7 @@ deja fuera el SQL libre y fija las 11 métricas de P1.
 
 La sección 9 pide además que las 9 cifras de control salgan por el compilador, y 3 de ellas (eventos
 en RAW, eventos en `hecho_transicion` e incidentes con `made_sla` verdadero) no salen de K1 a K11. De
-ahí la enmienda E2.
+ahí E2 de la spec.
 
 Verificado el 2026-12-09: sqlfluff 4.5.0 con dialecto DuckDB no parsea `?` ni `$nombre`; `$1` sí, y
 DuckDB 2.0.1 lo acepta.
@@ -57,4 +56,4 @@ DuckDB 2.0.1 lo acepta.
   prototipo de P1.
 - Si P1 cambia una definición, el catálogo se actualiza a mano; la prueba de contraste lo detecta
   recién al fijar el producto nuevo y sus cifras.
-- El tope de 50 filas por consulta lo aplica la herramienta `consultar_metrica` (T4).
+- El tope de 50 filas por consulta lo aplica la herramienta `consultar_metrica`.

@@ -2,14 +2,13 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-10
-- Tramo: T5 del [plan](../plan.md)
 
 ## Contexto
 
 El umbral de la [spec](../spec.md) se mide con el modelo en vivo
 ([ADR 0006](0006-evaluacion-determinista.md)): cuesta, varía y necesita la clave. Aun así, cada
 cambio del código tiene que demostrar que no rompe lo que el set ya probó. `ctrl` guarda la respuesta
-completa de la API en cada llamada desde T4.
+completa de la API en cada llamada.
 
 ## Decisión
 

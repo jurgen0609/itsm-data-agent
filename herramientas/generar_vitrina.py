@@ -222,7 +222,7 @@ def armar_resumen(informe: Mapping[str, Any], enlace: str, idioma: str) -> str:
 
 
 def armar_tabla_grupos(informe: Mapping[str, Any], umbral: Mapping[str, float]) -> str:
-    """Escribe los aciertos de una corrida por grupo, con el umbral firmado.
+    """Escribe los aciertos de una corrida por grupo, con su umbral.
 
     Args:
         informe: contenido del informe de la corrida.
@@ -231,7 +231,7 @@ def armar_tabla_grupos(informe: Mapping[str, Any], umbral: Mapping[str, float]) 
     Returns:
         La tabla en Markdown, en el orden de los grupos del set.
     """
-    lineas = ["| Grupo | Aciertos | Umbral firmado |", "|---|---:|---:|"]
+    lineas = ["| Grupo | Aciertos | Umbral |", "|---|---:|---:|"]
     for grupo in GRUPOS:
         resultado = informe["grupos"][grupo]
         lineas.append(

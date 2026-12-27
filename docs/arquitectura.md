@@ -91,7 +91,7 @@ La vitrina no se escribe a mano. Las cifras del README salen de la última corri
 elige la capa `evaluacion`. La galería repite sin API la corrida grabada más reciente con la misma CLI, así que
 cada bloque es lo que ve la persona. El diccionario sale del catálogo. El gate corre el generador en modo
 `--revisar`: si algo difiere de lo que sale de los archivos, o si el README tiene un monto en USD o un «N de 60
-preguntas» fuera de un bloque generado, da NO-GO con el comando a correr. Por qué la demo es estática:
+preguntas» fuera de un bloque generado, frena con el comando a correr. Por qué la demo es estática:
 [ADR 0008](adr/0008-demo-estatica.md).
 
 ## Camino de crecimiento
