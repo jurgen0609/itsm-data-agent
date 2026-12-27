@@ -22,12 +22,12 @@ def entorno():
     preparado.datos.conexion.close()
 
 
-def test_la_respuesta_de_ejemplo_es_la_cifra_de_control_con_su_sql(entorno):
+def test_la_respuesta_de_ejemplo_trae_el_sla_del_reporte_con_su_sql(entorno):
     grabacion = leer_grabacion_reciente()
     pantalla = repetir_conversacion(grabacion["preguntas"][PREGUNTA_EJEMPLO], entorno)
-    assert pantalla.startswith("> ¿Cuál es la mediana de horas a resolución?")
-    assert "\n16.08 horas\n" in pantalla
-    assert "MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor" in pantalla
+    assert pantalla.startswith("> ¿Qué porcentaje de incidentes cumplió el SLA entre marzo y mayo")
+    assert "\n66.22 %\n" in pantalla
+    assert "COUNT_IF(inc.CumpleSla) / NULLIF(COUNT(*), 0) AS valor" in pantalla
 
 
 def test_la_seleccion_esta_en_el_set_y_no_se_repite():

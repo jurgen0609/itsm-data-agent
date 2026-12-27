@@ -52,35 +52,40 @@ instrucciones escondidas en una pregunta no tienen efecto. Definiciones completa
 
 <!-- vitrina:ejemplo -->
 ```text
-> ¿Cuál es la mediana de horas a resolución?
+> ¿Qué porcentaje de incidentes cumplió el SLA entre marzo y mayo de 2016?
 
-La mediana del tiempo de resolución en todo el dato es la cifra que se muestra debajo, medida en horas calendario desde la apertura hasta la resolución.
+Entre marzo y mayo de 2016, la mayoría de los incidentes resueltos cumplió el SLA, medido sobre los incidentes con fecha de resolución en ese período.
 
-16.08 horas
-horas a resolución en el percentil 90: 361.14
-K3 Tiempo de resolución, mediana. Horas calendario de la apertura a la fecha de resolución derivada; mediana y p90.
+66.22 %
+15,462 incidentes en SLA de 23,350 incidentes con fecha de resolución (66.22 %)
+K1 % en SLA. Incidentes que cumplen el SLA entre incidentes con fecha de resolución.
 Población: Incidentes con fecha de resolución; quedan fuera los que no la tienen.
 Filtros: ninguno.
-Período: todo el dato, hasta el 18 de febrero de 2017.
-Aviso: El 98.1 % de los incidentes se abre entre marzo y mayo de 2016.
-Aviso: El reporte solo muestra marzo a mayo de 2016; esta cifra incluye otras fechas.
+Período: del 1 de marzo de 2016 al 31 de mayo de 2016, por fecha de resolución.
+Aviso: La meta de SLA de la fuente no es pública; el dato dice si se cumplió, no contra qué plazo.
 SELECT
-    MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor
-    , QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9) AS p90
+    COUNT_IF(inc.CumpleSla) / NULLIF(COUNT(*), 0) AS valor
+    , COUNT_IF(inc.CumpleSla) AS numerador
+    , COUNT(*) AS denominador
 FROM hecho_incidente AS inc
-WHERE inc.FechaResolucion IS NOT NULL;
+INNER JOIN dim_fecha AS fec
+    ON inc.IdFechaResolucion = fec.IdFecha
+WHERE
+    inc.FechaResolucion IS NOT NULL
+    AND fec.Fecha BETWEEN $1 AND $2;
+Parámetros: $1 = 2016-03-01, $2 = 2016-05-31
 Compruébalo en el reporte: página «Cumplimiento de SLA»: https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2
 
-Supuesto: Se usa todo el dato, sin período ni filtros, con la fecha de resolución como referencia por defecto de la métrica.
+Supuesto: Período: incidentes con fecha de resolución entre el 2016-03-01 y el 2016-05-31, según la fecha de resolución (fecha por defecto de K1).
 
-Supuesto: La mediana de horas calendario desde la apertura hasta la resolución (K3) es la lectura principal de «cuánto tardamos en resolver».
+Supuesto: Sin filtros de prioridad, grupo u otra dimensión; cifra total del período.
 ```
 <!-- /vitrina:ejemplo -->
 
 | Línea | Quién la pone |
 |---|---|
 | El párrafo inicial y los supuestos | el modelo, revisado por una guardia que rechaza cualquier número que no salga de una consulta |
-| La cifra, 16.08 horas, y el p90 | el código, desde las filas de la consulta |
+| La cifra, 66.22 %, y sus dos conteos | el código, desde las filas de la consulta |
 | La métrica, su definición y la población | el catálogo, con las definiciones de la spec de P1 |
 | Filtros, período y avisos | el modelo los elige entre valores cerrados; el código los valida y los escribe |
 | El SQL | el compilador, sobre DuckDB en solo lectura |
