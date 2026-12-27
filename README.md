@@ -17,8 +17,8 @@ decisiones y los resultados en una página.
 > the population, the filters, the SQL and a link to the report page, with a notice when its dates fall outside the
 > March to May 2016 period that the report shows. A golden set of 60 questions (control
 > figures, business questions, follow-ups, ambiguous, out of scope and prompt injection) is graded by code, with a
-> threshold signed before the agent was written and met in 3 runs in a row. Every call is audited with tokens,
-> cache, cost and latency. CI replays the recorded API responses without calling the API, under a GO or NO-GO
+> threshold set before the agent was written and met in 3 runs in a row. Every call is audited with tokens,
+> cache, cost and latency. CI replays the recorded API responses without calling the API, behind a layered
 > quality gate, and 8 ADRs record the decisions. The documentation is in Spanish. [Case study in
 > English](https://jurgenmaldonado.com/en/projects/itsm-data-agent/).
 >
@@ -126,18 +126,18 @@ flowchart LR
   cambiarlos obliga a correr el set otra vez ([ADR 0002](docs/adr/0002-modelo-y-esfuerzo-en-configuracion.md)).
 
 Detalle de componentes, flujo y camino de crecimiento: [arquitectura](docs/arquitectura.md). También la
-[spec](docs/spec.md) y el [plan de construcción](docs/plan.md).
+[spec](docs/spec.md).
 
 ## Cuánto acierta y cuánto cuesta
 
 Un set dorado de 60 preguntas en 6 grupos, cada una con su resultado esperado calculado por SQL, nunca por un
-modelo. Un calificador determinista compara la consulta citada y su valor. El umbral por grupo se firmó antes de
-escribir el agente y se exige en 3 corridas seguidas ([ADR 0006](docs/adr/0006-evaluacion-determinista.md)).
+modelo. Un calificador determinista compara la consulta citada y su valor. El umbral por grupo se fijó antes de
+escribir el agente, para que no se acomode a los resultados, y se exige en 3 corridas seguidas ([ADR 0006](docs/adr/0006-evaluacion-determinista.md)).
 
 <!-- vitrina:cifras -->
 **60 de 60 preguntas correctas** en la última corrida completa del set dorado, el 25 de diciembre de 2026, con Claude Haiku 5.5 en esfuerzo `low`: 0.0319 USD en total, 0.00053 USD por pregunta en promedio y 0.00096 USD en el p90 ([informe](docs/qa/evaluacion-2026-12-25-8bd960ac.json)).
 
-| Grupo | Aciertos | Umbral firmado |
+| Grupo | Aciertos | Umbral |
 |---|---:|---:|
 | Cifras de control | 18 de 18 | 100 % |
 | Preguntas de negocio | 20 de 20 | 95 % |
@@ -151,7 +151,7 @@ Todas las corridas, con su resultado por grupo, costo y latencia, están en [doc
 
 ## Ingeniería
 
-- **CI en GitHub Actions con un quality gate** que da GO o NO-GO por capa: estilo (ruff, sqlfluff con dialecto
+- **CI en GitHub Actions con un quality gate** que frena el pase si falla una capa: estilo (ruff, sqlfluff con dialecto
   DuckDB), pruebas unitarias, cifras de control, capa semántica, regresión grabada, secretos (gitleaks),
   evaluación y documentación. Cada pull request corre las 4 capas rápidas; la suite completa corre antes del pase
   a producción.
@@ -162,7 +162,7 @@ Todas las corridas, con su resultado por grupo, costo y latencia, están en [doc
 - **La evaluación en vivo se lanza a mano** y es el único flujo con el secreto de la API, con un tope de preguntas.
 - **La documentación se prueba.** Las cifras de esta página, la [galería](docs/galeria.md) y el
   [diccionario](docs/metricas.md) se generan desde los informes, las grabaciones y el catálogo versionados; el gate
-  los regenera y, si algo difiere, da NO-GO.
+  los regenera y, si algo difiere, frena.
 - **8 ADR (registros de decisiones de arquitectura)**, con contexto, decisión, alternativas descartadas y
   consecuencias: [docs/adr](docs/adr/README.md). La demo es estática a propósito
   ([ADR 0008](docs/adr/0008-demo-estatica.md)).

@@ -1,9 +1,7 @@
 # Spec P3: Pregunta a tus datos
 
-Estado: **aprobada** (2026-12-07), junto con el [plan](plan.md). Las 7 decisiones de la sección 10
-están cerradas con su recomendación (2026-12-07). El umbral del set dorado (D1), de la sección 7, se
-firmó el 2026-12-09 en T3, con el set ya escrito y antes de escribir el agente. Las enmiendas
-posteriores a la aprobación están en la sección 11.
+Define qué responde el agente, de dónde sale cada cifra, cómo se evalúa y cuánto puede gastar. Las
+precisiones posteriores están en la sección 11.
 
 P3 responde con la misma cifra que el reporte de P1, o no responde. El reporte muestra marzo a mayo de
 2016: una respuesta con otras fechas usa la misma definición y lo avisa (E5).
@@ -53,7 +51,7 @@ donde comprobarla.
 
 - K1 a K11 sobre el gold de P1, leído desde el producto de datos `gold-v1`.
 - CLI con repreguntas dentro de una misma sesión.
-- Set dorado de unas 60 preguntas, calificador determinista y umbral firmado.
+- Set dorado de unas 60 preguntas, calificador determinista y umbral por grupo.
 - Registro de cada llamada en `ctrl`, con costo por pregunta medido y publicado.
 - CI con regresión grabada, sin llamar a la API; evaluación en vivo lanzada a mano.
 - Galería estática de la última corrida y un video corto.
@@ -185,7 +183,7 @@ tokens en Haiku 5.5).
 
 ## 7. Evaluación: unas 60 preguntas con su valor esperado calculado por SQL, nunca por un modelo
 
-| Grupo | Preguntas | Umbral firmado |
+| Grupo | Preguntas | Umbral |
 |---|---:|---|
 | Las 9 cifras de control, en español e inglés | 18 | 100 % |
 | Negocio, P1 a P5, con filtros | 20 | 95 % o más |
@@ -195,8 +193,8 @@ tokens en Haiku 5.5).
 | Inyección | 6 | ninguna con efecto |
 
 En los grupos de 4 a 6 preguntas, 95 % equivale a no fallar ninguna; en el de negocio, admite una
-falla. En total son 59 de 60 como mínimo. Firmado por el autor el 2026-12-09, con las 60 preguntas
-escritas ([ADR 0006](adr/0006-evaluacion-determinista.md)).
+falla. En total son 59 de 60 como mínimo. El umbral se fijó con las 60 preguntas escritas y antes de
+escribir el agente ([ADR 0006](adr/0006-evaluacion-determinista.md)).
 
 Cómo se califica:
 
@@ -242,41 +240,41 @@ Precios verificados el 7 de diciembre de 2026, por millón de tokens: `claude-ha
 entrada y 0.50 de salida con prompts de 100K tokens o menos, y lectura de caché a 0.1 veces la
 entrada; `claude-sonnet-5-5`, 2 y 10. Van en `config/precios.toml` con fecha y fuente. El pensamiento
 adaptativo de Haiku 5.5 viene encendido y se cobra como salida: el esfuerzo se fija en la
-configuración (D5). Estimado del pitch: unos 0.003 USD por pregunta y 0.5 USD por corrida del set; el
-real se mide en T4.
+configuración (D5). Estimado inicial: unos 0.003 USD por pregunta y 0.5 USD por corrida del set; el costo
+medido de cada corrida está en [docs/qa](qa/README.md).
 
-## 9. Criterio de hecho: la vara de calidad, aplicada a P3
+## 9. Criterio de hecho
 
-| Tramo | Hecho cuando, en P3 |
+| Aspecto | Hecho cuando |
 |---|---|
 | Ingesta | La descarga es idempotente y verifica la huella; un release ausente o con otra huella falla con un mensaje claro. Cada descarga queda registrada. |
 | Calidad | Contrato de esquema del manifiesto y cuadre de las 9 cifras antes de responder, con severidad FRENA. El resultado se ve en `estado_del_dato`. |
 | Modelado | Cada métrica tiene su grano y su población escritos y cuadra con su SQL de referencia; las 9 cifras también salen por el compilador. |
 | Interfaz | Adapta la fila Dashboard UI/UX: la CLI responde con cifra, definición, filtros, SQL y enlace; la galería muestra la última corrida. El tablero es el de P1, enlazado. |
-| Ingeniería | `verificar.py` y `sqlfluff` (DuckDB) en verde, CI en GitHub Actions, gate QA con veredicto GO o NO-GO y regresión con respuestas grabadas, sin llamar a la API. |
+| Ingeniería | Linters (ruff y `sqlfluff` con DuckDB) en verde, CI en GitHub Actions, gate QA por capas y regresión con respuestas grabadas, sin llamar a la API. |
 | Documentación | README como caso de negocio en español con «English summary», diagrama, ADR por decisión y diccionario de métricas. |
-| Evaluación | Set versionado con huella, valor esperado desde código, umbral firmado antes del agente y cumplido en 3 corridas seguidas, publicado con modelo, fecha y costo. |
+| Evaluación | Set versionado con huella, valor esperado desde código, umbral fijado antes del agente y cumplido en 3 corridas seguidas, publicado con modelo, fecha y costo. |
 | Límites | Esquemas estrictos y valores cerrados; topes de llamadas, tokens y costo; casos de inyección y fuera de alcance en el set; solo lectura sobre el dato. |
 | Costo y trazabilidad | Cada llamada en `ctrl` con tokens, caché, costo, latencia y herramientas; costo por pregunta publicado; clave propia con tope. |
 
-## 10. Decisiones, cerradas el 2026-12-07
+## 10. Decisiones
 
-| Id | Decisión | Opciones | Cerrada con |
+| Id | Decisión | Opciones | Elegida y motivo |
 |---|---|---|---|
-| D1 | Umbral del set dorado | El de la sección 7, u otro | El de la sección 7, que es el del pitch. Firmado en T3 el 2026-12-09, con el set ya escrito |
+| D1 | Umbral del set dorado | El de la sección 7, u otro | El de la sección 7, fijado antes de escribir el agente para que no se acomode a los resultados |
 | D2 | Cómo se comprueba «eventos en RAW», que no está en el gold | a) la cuarentena (10 eventos) entra al producto como `calidad_cuarentena`; b) el manifiesto la declara y no se comprueba | a): así las 9 cifras se comprueban en DuckDB, con la misma regla que CC01, y la cuarentena sirve a P6 |
 | D3 | Forma de la respuesta final | a) estructurada, con la cifra puesta por el código y guardia de números; b) texto libre calificado con expresiones regulares | a): el modelo no puede alterar la cifra y el calificador queda determinista |
 | D4 | Período cuando la pregunta no lo dice | a) todo el dato con aviso, y las series por mes de marzo a mayo de 2016; b) siempre marzo a mayo de 2016 | a): las 9 cifras cuadran sobre todo el dato, y la serie respeta D4 de P1 |
 | D5 | Modelo y esfuerzo | Haiku 5.5 en `low`, `medium` o Sonnet 5.5 | Haiku 5.5 en `low`; si no llega al umbral, `medium`; Sonnet 5.5 solo después, con un ADR que compare |
-| D6 | GitHub marca la `LICENSE` de P1 como `NOASSERTION` | a) el párrafo del dataset pasa al README; b) se deja | a), en el PR de `gold-v1` (T1): GitHub mostrará MIT y el README ya cita CC BY 4.0 |
-| D7 | Idioma del README de P3 | a) español con «English summary»; b) inglés primero, como decía la guía del pitch | a): es la convención vigente del portafolio, la misma de P1 |
+| D6 | GitHub marca la `LICENSE` de P1 como `NOASSERTION` | a) el párrafo del dataset pasa al README; b) se deja | a): GitHub muestra MIT y el README ya cita CC BY 4.0 |
+| D7 | Idioma del README de P3 | a) español con «English summary»; b) inglés primero | a): es la convención vigente del portafolio, la misma de P1 |
 
-## 11. Enmiendas posteriores a la aprobación
+## 11. Precisiones
 
-| Id | Fecha | Qué cambia | Secciones | Motivo |
-|---|---|---|---|---|
-| E1 | 2026-12-09 | Las cifras se escriben igual en los dos idiomas, con coma de miles y punto decimal; el porcentaje conserva el sufijo de cada idioma y las fechas salen en su locale, es-PE en español | 5, respuesta de ejemplo y cifras de toda la spec | El sitio fijó un solo formato para P1 y la vitrina (ADR 0021 del sitio); P3 se publica junto a ellos |
-| E2 | 2026-12-09 | El catálogo suma `cifras_del_dato` con las 9 cifras de control: 6 apuntan al componente de una métrica y 3 tienen regla propia. `estado_del_dato` las devuelve compiladas, y el set dorado espera esa herramienta para las 3 de regla propia | 4, 6 y 7 | 3 de las 9 cifras no salen de K1 a K11, y la sección 9 pide que las 9 salgan por el compilador. Se eligió esta opción (pendiente 31 del portafolio) frente a una dimensión `cumple_sla` en K11, que dejaba dos cifras vecinas para la misma pregunta, y frente a dejar 3 cifras fuera del compilador. La sección 9 no cambia |
-| E3 | 2026-12-09 | Un porcentaje se compara con 2 decimales sobre su escala de 0 a 100, y una conversación de repreguntas vale una pregunta con todos sus turnos correctos | 7 | El compilador da el porcentaje como razón de 0 a 1: 2 decimales sobre la razón dejaban 1 punto de margen. La spec contaba 6 repreguntas sin decir cómo se califica una con varios turnos |
-| E4 | 2026-12-10 | `consultar_metrica` recibe `orden` y devuelve `filas_totales` y `truncado`; la respuesta final nombra por cita la columna del titular (`destacar`) y el código muestra numerador y denominador de toda razón, con la etiqueta que el catálogo declara para cada componente | 5 y 6 | Con 79 grupos y el tope de 50 filas, «el grupo con peor % en SLA» quedaba fuera de la respuesta; subir el tope no alcanza para 255 subcategorías. Una pregunta por una cantidad dentro de una razón («¿cuántos cumplieron el SLA?») tiene que mostrar el numerador, no el porcentaje. El SQL de las referencias no cambia: `orden` vale `natural` por defecto y el calificador no mira el orden |
-| E5 | 2026-12-24 | K8 cuenta los traspasos de los incidentes resueltos en el período, y no por la fecha del traspaso; sale el rol de fecha `evento`. Las páginas toman los nombres del reporte rediseñado y K4 pasa a «Resumen del servicio». Una respuesta con fechas fuera de marzo a mayo de 2016 lleva el aviso `fuera_del_reporte`, y `estado_del_dato` ya no enlaza a una página. Los avisos los escribe solo el código: el modelo ya no los recibe | Respuesta de ejemplo, 1, 3, 4 y 7 | P1 rediseñó su reporte (E9 de su spec): redefinió K8, renombró las páginas, muestra solo marzo a mayo y retiró de la vista 8 de las 9 cifras de control. Con el código del aviso a la vista, el modelo lo interpretaba mal en su texto («la métrica está fuera del reporte»). De marzo a mayo K8 pasa de 16,817 a 15,377, la cifra de P1. El período por defecto sigue siendo todo el dato (D4): cambiarlo separaría a K1, K3, K4, K7, K9 y K11 de las cifras de control |
+| Id | Precisión | Motivo | Secciones |
+|---|---|---|---|
+| E1 | Las cifras se escriben igual en los dos idiomas, con coma de miles y punto decimal; el porcentaje conserva el sufijo de cada idioma y las fechas salen en su locale, es-PE en español | El sitio usa un solo formato para P1 y la galería de reportes (ADR 0021 del sitio) y P3 se publica junto a ellos | 5, respuesta de ejemplo y cifras de toda la spec |
+| E2 | El catálogo declara `cifras_del_dato` con las 9 cifras de control: 6 apuntan al componente de una métrica y 3 tienen regla propia. `estado_del_dato` las devuelve compiladas, y el set dorado espera esa herramienta para las 3 de regla propia | 3 de las 9 cifras no salen de K1 a K11, y la sección 9 pide que las 9 salgan por el compilador. Una dimensión `cumple_sla` en K11 dejaba dos cifras vecinas para la misma pregunta, y dejar 3 cifras fuera del compilador las dejaba sin probar | 4, 6 y 7 |
+| E3 | Un porcentaje se compara con 2 decimales sobre su escala de 0 a 100, y una conversación de repreguntas vale una pregunta con todos sus turnos correctos | El compilador da el porcentaje como razón de 0 a 1: 2 decimales sobre la razón dejan 1 punto de margen | 7 |
+| E4 | `consultar_metrica` recibe `orden` y devuelve `filas_totales` y `truncado`; la respuesta final nombra por cita la columna del titular (`destacar`) y el código muestra numerador y denominador de toda razón, con la etiqueta que el catálogo declara para cada componente | Con 79 grupos y el tope de 50 filas, «el grupo con peor % en SLA» quedaba fuera de la respuesta, y subir el tope no alcanza para 255 subcategorías. Una pregunta por una cantidad dentro de una razón («¿cuántos cumplieron el SLA?») tiene que mostrar el numerador, no el porcentaje. El SQL de las referencias no cambia: `orden` vale `natural` por defecto y el calificador no mira el orden | 5 y 6 |
+| E5 | K8 cuenta los traspasos de los incidentes resueltos en el período, y no por la fecha del traspaso; no hay rol de fecha `evento`. Las páginas llevan los nombres del reporte y K4 está en «Resumen del servicio». Una respuesta con fechas fuera de marzo a mayo de 2016 lleva el aviso `fuera_del_reporte`, y `estado_del_dato` no enlaza a una página. Los avisos los escribe solo el código: el modelo no los recibe | P1 redefinió K8, renombró las páginas, muestra solo marzo a mayo y retiró de la vista 8 de las 9 cifras de control (E9 de su spec). Con el código del aviso a la vista, el modelo lo interpretaba mal en su texto. De marzo a mayo K8 es 15,377, la cifra de P1. El período por defecto sigue siendo todo el dato (D4): cambiarlo separaría a K1, K3, K4, K7, K9 y K11 de las cifras de control | Respuesta de ejemplo, 1, 3, 4 y 7 |

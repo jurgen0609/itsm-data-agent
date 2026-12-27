@@ -96,6 +96,12 @@ def test_la_lista_negra_no_repite_el_termino(tmp_path):
     assert buscar_lista_negra(["secreto", ""], tmp_path, ["a.txt"]) == ["a.txt:1"]
 
 
+def test_la_lista_negra_ignora_los_identificadores_de_la_api(tmp_path):
+    linea = '"id": "msg_011AbCdSecretoEfGhIjKlMn", "nota": "nada"\n'
+    (tmp_path / "a.json").write_text(linea + "secreto\n", encoding="utf-8")
+    assert buscar_lista_negra(["secreto"], tmp_path, ["a.json"]) == ["a.json:2"]
+
+
 def test_el_limite_corre_las_primeras_preguntas():
     total = len(CONJUNTO.preguntas)
     assert elegir_preguntas(CONJUNTO, None, 2) == [p.id for p in CONJUNTO.preguntas[:2]]

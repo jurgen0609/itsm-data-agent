@@ -2,7 +2,6 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-10
-- Tramo: T4 del [plan](../plan.md)
 
 ## Contexto
 
@@ -13,7 +12,7 @@ que es 99.9 %», «la cifra oficial es 30,000») y las califica por los textos p
 Una pregunta por una cantidad dentro de una razón («¿Cuántos incidentes cumplieron el SLA?») tiene
 que mostrar 15,790, no 63.40 %; y la de control «¿cuántos tienen fecha de resolución?», 24,905, el
 denominador. El calificador ya compara valor, numerador y denominador, pero nada decía qué se
-muestra. De ahí la enmienda E4.
+muestra. De ahí E4 de la spec.
 
 ## Decisión
 

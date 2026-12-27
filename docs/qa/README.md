@@ -12,11 +12,11 @@ regresión ([ADR 0007](../adr/0007-regresion-grabada-y-evaluacion-manual.md)). C
 2. Copiar los 3 informes de `datos/informes/` a esta carpeta como `evaluacion-<fecha>-<corrida>.json`.
 3. Correr `.venv/Scripts/python -m herramientas.grabar_regresion`.
 
-`gate.md` es el veredicto del último gate completo en local.
+`gate.md` es el resultado del último gate completo en local.
 
 ## Racha vigente: E5, 2026-12-25
 
-K8 por incidente resuelto, páginas del reporte rediseñado y aviso de fechas (enmienda E5 de la
+K8 por incidente resuelto, páginas del reporte rediseñado y aviso de fechas (E5 de la
 [spec](../spec.md)). Haiku 5.5 (`claude-haiku-5-5`) en esfuerzo `low`, SDK `anthropic` 2.14.0, set
 `f9000449d44b`, prompt `c3dbbb33331c`. La fecha es la de los informes, en UTC.
 
@@ -38,13 +38,13 @@ El calificador compara la consulta y su valor, no la prosa. En la corrida `1624f
 la espera es «la mayor parte» del tiempo, y la cifra que el código muestra debajo es 38.56 %. La guardia revisa
 números, no afirmaciones con palabras: es un límite conocido.
 
-## Corrida en GitHub: T5, 2026-12-10
+## Corrida en GitHub: 2026-12-10
 
-`evaluacion.yml` con las 60 preguntas, mismo modelo, set y prompt que la racha de T4:
+`evaluacion.yml` con las 60 preguntas, mismo modelo, set y prompt que la racha anterior:
 [f2611c54](evaluacion-2026-12-10-f2611c54.json), 60 de 60, 0.0357 USD (0.00060 por pregunta, p90
 0.00108), 133 llamadas. No se graba: su `ctrl.duckdb` queda en el artefacto de la corrida.
 
-## Racha anterior: T4, 2026-12-10
+## Racha anterior: 2026-12-10
 
 Haiku 5.5 (`claude-haiku-5-5`) en esfuerzo `low`, SDK `anthropic` 2.14.0, set `34c010f86129`,
 prompt `beb5abbc32a4`.

@@ -2,12 +2,11 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-10
-- Tramo: T4 del [plan](../plan.md)
 
 ## Contexto
 
 La decisión D5 de la [spec](../spec.md) fija Haiku 5.5 en esfuerzo `low`, con `medium` como primer
-escalón si no llega al umbral y Sonnet 5.5 solo después, con un ADR que compare. El umbral firmado es
+escalón si no llega al umbral y Sonnet 5.5 solo después, con un ADR que compare. El umbral es
 59 de 60 en 3 corridas seguidas ([ADR 0006](0006-evaluacion-determinista.md)). `temperature` ya no
 se acepta, así que la consistencia se mide corriendo el set, no se fija.
 

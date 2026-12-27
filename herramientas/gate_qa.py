@@ -49,7 +49,7 @@ ESTADO_OK = "ok"
 ESTADO_FALLA = "falla"
 ETIQUETAS_ESTADO = {ESTADO_OK: "OK", ESTADO_FALLA: "FALLA"}
 DOCUMENTOS_OBLIGATORIOS = (
-    "README.md", "LICENSE", "docs/spec.md", "docs/plan.md", "docs/arquitectura.md",
+    "README.md", "LICENSE", "docs/spec.md", "docs/arquitectura.md",
     "docs/metricas.md", "docs/galeria.md", "docs/adr/README.md", "docs/qa/README.md",
 )  # fmt: skip
 PATRON_ADR = re.compile(r"^docs/adr/\d{4}-[a-z0-9-]+\.md$")
@@ -64,6 +64,8 @@ PATRON_ENLACE = re.compile(r"\]\((?P<destino>[^)\s]+)(?:\s+\"[^\"]*\")?\)")
 PATRON_CODIGO_EN_LINEA = re.compile(r"`[^`]*`")
 # Un destino con esquema (https:, mailto:) sale del repo y no se revisa.
 PATRON_ESQUEMA_URL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+# Identificadores al azar de la API en las grabaciones: pueden formar un término sin serlo.
+PATRON_ID_API = re.compile(r"\b(?:msg|toolu)_[0-9a-z]{20,}\b", re.IGNORECASE)
 MARCA_BLOQUE_CODIGO = "```"
 # Por su código: el propio archivo tampoco puede contenerlos.
 CARACTERES_PROHIBIDOS = {chr(0xB7): "punto medio", chr(0x2014): "raya larga"}
@@ -420,7 +422,8 @@ def buscar_lista_negra(terminos: Sequence[str], raiz: Path, archivos: Sequence[s
             texto = (raiz / ruta).read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for numero, linea in enumerate(texto.casefold().splitlines(), start=1):
+        lineas = PATRON_ID_API.sub("", texto).casefold().splitlines()
+        for numero, linea in enumerate(lineas, start=1):
             if any(termino in linea for termino in minusculas):
                 coincidencias.append(f"{ruta}:{numero}")
     return coincidencias
@@ -466,7 +469,7 @@ def capa_estilo(modo: str) -> str:
     """Corre ruff y sqlfluff y, en local, el linter propio del autor.
 
     Args:
-        modo: local suma ``verificar.py``, que vive fuera del repo.
+        modo: local suma el linter de código del autor, que vive fuera del repo.
 
     Returns:
         El detalle.
@@ -489,8 +492,8 @@ def capa_estilo(modo: str) -> str:
         for archivo in listar_versionados()
         if Path(archivo).suffix in EXTENSIONES_PROPIOS or Path(archivo).name in NOMBRES_PROPIOS
     ]
-    exigir([sys.executable, str(ruta), *archivos], "verificar.py")
-    return f"{detalle}; verificar.py en verde en {len(archivos)} archivos"
+    exigir([sys.executable, str(ruta), *archivos], "linter de código")
+    return f"{detalle}; linter de código en verde en {len(archivos)} archivos"
 
 
 def capa_unitarias(_modo: str) -> str:
